@@ -1,26 +1,28 @@
 # WILDBORN — Coop & Expeditions
 
-A playable creature-collection prototype plus written game-design test responses (Questions 1–3), bundled into a single self-contained HTML file.
+A playable creature-collection game in a single self-contained HTML file. No build step, no dependencies — open it in a browser and ride.
 
-**Play it:** open [`Lila_Game_Designer_Test_Submission.html`](Lila_Game_Designer_Test_Submission.html) in a browser, or visit the GitHub Pages site for this repository. No build step or dependencies — the game, canvas art and written answers are all in the one file.
+**Play it:** https://lars2506.github.io/wildborn-coop-submission/
+(or open [`Lila_Game_Designer_Test_Submission.html`](Lila_Game_Designer_Test_Submission.html) locally)
 
 ## The game
 
-Roam connected Forest, Snow and Lava biomes from a small 4×4 home coop. Collecting an egg starts a 30-second return clock: bank the egg by riding back into the pen, hatch it in a nest, and grow a collection of 30 species. Pets earn coins while at home but earn nothing while mounted, so every trip is a choice between income and travel speed. Higher-rarity eggs sit farther out and need radar to reveal; Moon Eggs appear during the five-minute night in each 15-minute day/night cycle.
+Roam three connected biomes — Whisper Forest, Frostfall and Cinder Reach — from a small 4×4 home coop. Collecting an egg starts a 30-second return clock: bank the egg by riding back into the pen, hatch it in a nest, and grow a collection of 30 species. Pets earn coins while at home but earn nothing while mounted, so every trip is a choice between income and travel speed.
+
+- **Combo hauls** — each extra egg adds +6 seconds (max 35s) instead of resetting the clock, so greedy baskets pay bonus coins and build a return streak, rated C–S on every safe return. Run out of time and the carried eggs are lost.
+- **Dash & stamina** — Space to dash, with momentum-based movement that slides on ice.
+- **Terrain is level design** — trails and home-biome mounts are faster; ice boosts, ponds slow wading, ember ground slows everyone except lava mounts. Distance rings, named zones and a live minimap keep routes readable.
+- **Mounts grow** — your mount gains XP on safe returns and levels up, riding faster and earning more at home. The trail basket and coop can both be upgraded at the vendor.
+- **Goals** — a rotating 🎯 objective (bank eggs, hatch pets, chase Rare+ finds) pays coin rewards and always gives the next session a target.
+- **Rarity by distance** — higher-rarity eggs sit farther out and need radar to reveal; Moon Eggs appear during the five-minute night in each 15-minute day/night cycle, when nests also hatch at 2× speed.
 
 ## Controls
 
-- **WASD / arrow keys** or the touch joystick to move
+- **WASD / arrow keys**, tap-to-walk, or the touch joystick to move
 - **E** to interact — mount a pet, collect an egg, talk to the vendor, claim a hatch
-- **F** for a food speed boost, **R** to use radar
+- **Space / Shift** to dash, **F** for a food speed boost, **R** to use radar, **H** for help
 
-## What's in the submission
-
-- **Q1 — Playable prototype:** the game above, with the design rationale, core loop, progression, monetisation preview and first playtest plan.
-- **Q2 — Gameplay insights & strategy:** creature-collection extraction as a mobile subgenre, why it has not broken out yet, and what a breakout version needs.
-- **Q3 — Design specification:** "Echo Remains", a feature spec for a survivor-like where your last run leaves a temporary foothold across a hazard gap, with wireframes, limits and success criteria.
-
-Store purchases in the prototype are previews only; no payments are processed.
+Progress saves in the browser (localStorage), including a small offline coin earning while you are away. Store purchases in the game are previews only; no payments are processed.
 
 ## Author
 
