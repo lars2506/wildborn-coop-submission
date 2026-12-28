@@ -38,24 +38,25 @@
 .round:active{transform:scale(.93);background:#fb8500}
 #joy{left:142px;bottom:22px;width:112px;height:112px;border-radius:50%;background:rgba(255,255,255,.14);border:2px solid rgba(255,255,255,.4);display:none;pointer-events:auto}
 #stick{position:absolute;left:34px;top:34px;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.85);box-shadow:0 5px 16px rgba(0,0,0,.3)}
+#tutorial{left:12px;top:calc(168px + env(safe-area-inset-top));width:min(330px,calc(100vw - 24px));background:rgba(7,24,34,.9);border:2px solid #ffd60a;border-radius:18px;padding:13px 15px;pointer-events:auto;box-shadow:0 12px 30px rgba(0,0,0,.35)}#tutorial b{font-size:17px}#tutorial p{margin:5px 0 10px;font-weight:700;line-height:1.35}#tutorial .row{display:flex;gap:8px}#tutorial button{flex:1}.shopitem{display:flex;justify-content:space-between;gap:8px;align-items:center;background:rgba(255,255,255,.1);border-radius:14px;padding:10px;margin:7px 0;font-weight:800}.shopitem small{display:block;opacity:.75}.shopitem button{border:0;border-radius:999px;background:#ffd60a;font-weight:1000;cursor:pointer;padding:8px 12px;white-space:nowrap}
 #barWrap{left:50%;bottom:172px;transform:translateX(-50%);width:min(360px,80vw);display:none;text-align:center;font-weight:1000;text-shadow:0 2px 8px #000}
 #bar{height:14px;background:rgba(0,0,0,.45);border:2px solid #fff;border-radius:999px;overflow:hidden;margin-top:5px}#fill{height:100%;width:0;background:linear-gradient(90deg,#ff5d8f,#ffd60a);transition:.25s}
 @media(pointer:coarse){#joy{display:block}#map{width:92px;height:92px}#quest{max-width:230px;font-size:13px}#prompt{bottom:150px;min-width:200px;font-size:14px}#speed{bottom:150px}}
-@media(max-width:640px){.pill{font-size:12px;padding:7px 9px}#stats .hide{display:none}}
+@media(max-width:640px){.pill{font-size:12px;padding:7px 9px}#stats .hide{display:none}.round{width:48px;height:48px;font-size:20px}#actions{gap:5px;right:8px}#tutorial{top:calc(190px + env(safe-area-inset-top));width:min(300px,calc(100vw - 24px));padding:10px 12px}#tutorial p{font-size:14px}#speed{display:none}}
 body.menu-open .hud,body.menu-open #actions{display:none!important}
 </style></head><body class="menu-open">
 <canvas id="c"></canvas>
 <div class="hud" id="top"><div class="pill" id="zone">🌿 Emerald Meadow<small>Distance 0m • Wind wall: ride to go farther</small></div>
 <div id="stats"><div class="pill">🫐 <span id="berries">6</span></div><div class="pill">🪙 <span id="coins">0</span></div><div class="pill hide">⭐ Lv <span id="level">1</span></div><div class="pill">🐾 <span id="coll">0</span></div></div></div>
 <div class="hud" id="quest">🎯 First Friend<small>Feed a wild animal 3 times — press F near it</small></div>
-<div class="hud" id="toast"></div>
+<div class="hud" id="toast"></div><div class="hud" id="tutorial" style="display:none"></div>
 <div class="hud" id="barWrap"><span id="barLabel">Trust</span><div id="bar"><div id="fill"></div></div></div>
 <div class="hud" id="prompt">Explore!<small>WASD move • Drag camera • F feed • R ride • Space jump</small></div>
 <div class="hud" id="speed"><b id="kmh">0</b><span>KM/H</span></div>
 <canvas class="hud" id="map" width="236" height="236"></canvas>
 <div class="hud" id="joy"><div id="stick"></div></div>
-<div class="hud" id="actions"><button class="round" id="bFeed" title="Feed">🫐</button><button class="round" id="bRide" title="Ride">🐎</button><button class="round" id="bJump" title="Jump">⬆</button><button class="round" id="bColl" title="Collection">🐾</button></div>
-<div id="panel"><h2>🐾 Your Wildborn</h2><p id="dex"></p><div id="pets"></div><button class="btn" id="closePanel" style="width:100%">Keep Exploring</button></div>
+<div class="hud" id="actions"><button class="round" id="bFeed" title="Feed">🫐</button><button class="round" id="bRide" title="Ride">🐎</button><button class="round" id="bJump" title="Jump">⬆</button><button class="round" id="bUse" title="Use / Pen / Trader (E)">✋</button><button class="round" id="bColl" title="Collection">🐾</button><button class="round" id="bHelp" title="Tutorial">?</button></div>
+<div id="panel"><h2 id="panelTitle">🐾 Your Wildborn</h2><p id="dex"></p><div id="pets"></div><button class="btn" id="closePanel" style="width:100%">Keep Exploring</button></div>
 <div id="menu"><div class="card"><div class="logo">WILD<em>BORN</em></div>
 <div class="tag">Feed them. Earn their trust. Ride them beyond the wind walls — where unicorns, griffins and dragons wait.</div>
 <div class="how"><div><span>🫐</span>Feed &amp; tame</div><div><span>🐎</span>Faster mount = farther</div><div><span>🐉</span>2,304 wild variants</div><div><span>🌍</span>6 magical lands</div></div>
@@ -74,8 +75,8 @@ body.menu-open .hud,body.menu-open #actions{display:none!important}
 'use strict';
 // ---------- Save ----------
 const SAVE_KEY='wildborn3d_v1';
-let S={berries:6,coins:0,xp:0,quest:0,pets:[],seen:{}};
-try{const raw=localStorage.getItem(SAVE_KEY);if(raw)S=Object.assign(S,JSON.parse(raw));}catch(e){}
+let S={berries:6,coins:0,xp:0,quest:0,pets:[],seen:{},tutorial:0,upgrades:{}};
+try{const raw=localStorage.getItem(SAVE_KEY);if(raw)S=Object.assign(S,JSON.parse(raw));}catch(e){} S.upgrades=S.upgrades||{};
 function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(S));}catch(e){} updateHUD();}
 // ---------- Data: 48 archetypes x 48 variants = 2,304 ----------
 const ZONES=[
@@ -134,6 +135,32 @@ for(let i=0;i<42;i++){const a=i/42*Math.PI*2,r=rand(1010,1120);const m=mesh('con
 const clouds=[];for(let i=0;i<36;i++){const g=new THREE.Group();g.position.set(rand(-700,700),rand(75,125),rand(-700,700));
  for(let j=0;j<4;j++){const s=mesh('sph',0xffffff,j*7-10,rand(-1,1),rand(-3,3),rand(9,16),rand(3.5,5.5),rand(6,9));s.castShadow=false;g.add(s);}scene.add(g);clouds.push(g);}
 const lake=new THREE.Mesh(new THREE.CircleGeometry(34,36),new THREE.MeshLambertMaterial({color:0x3db7e8,transparent:true,opacity:.85}));lake.rotation.x=-Math.PI/2;lake.position.set(-62,.03,58);scene.add(lake);
+
+// ---------- Home pen + Trader (visible home base near spawn) ----------
+const PEN={x:22,z:-18,r:13}, TRADER={x:-20,z:-15};
+function sign(text,x,y,z,color='#ffd60a'){const cv=document.createElement('canvas');cv.width=512;cv.height=128;const g=cv.getContext('2d');g.fillStyle='rgba(7,24,34,.88)';g.beginPath();g.roundRect(6,18,500,92,28);g.fill();g.strokeStyle=color;g.lineWidth=6;g.stroke();g.fillStyle='#fff';g.font='900 44px system-ui';g.textAlign='center';g.fillText(text,256,78);const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cv),transparent:true,depthTest:false}));sp.position.set(x,y,z);sp.scale.set(8.5,2.1,1);scene.add(sp);return sp;}
+{ // pen: dirt circle, fence posts+rails, gate gap facing spawn, hay, trough, tree shade
+ const dirt=new THREE.Mesh(new THREE.CircleGeometry(PEN.r,40),M(0xb08954));dirt.rotation.x=-Math.PI/2;dirt.position.set(PEN.x,.02,PEN.z);dirt.receiveShadow=true;scene.add(dirt);
+ for(let i=0;i<28;i++){const a=i/28*Math.PI*2;if(Math.abs(((a-Math.PI*0.78+Math.PI*3)%(Math.PI*2))-Math.PI)<.22)continue; // gate gap
+  const x=PEN.x+Math.cos(a)*PEN.r,z=PEN.z+Math.sin(a)*PEN.r;scene.add(mesh('cyl',0x7f5539,x,1,z,.22,2,.22));
+  const a2=(i+1)/28*Math.PI*2,x2=PEN.x+Math.cos(a2)*PEN.r,z2=PEN.z+Math.sin(a2)*PEN.r;
+  [0.75,1.45].forEach(y=>{const rail=mesh('box',0x9c6644,(x+x2)/2,y,(z+z2)/2,.16,.16,Math.hypot(x2-x,z2-z));rail.rotation.y=Math.atan2(x2-x,z2-z);scene.add(rail);});}
+ for(let i=0;i<5;i++)scene.add(mesh('cyl',0xffd60a,PEN.x-7+i*3,.45,PEN.z+7,1.5,.9,1.5)); // hay bales
+ scene.add(mesh('box',0x4361ee,PEN.x+7,.45,PEN.z+6,4,.9,1.4)); // water trough
+ sign('🏠 HOME PEN',PEN.x,5.4,PEN.z);
+}
+{ // trader stall: counter, striped awning, crates, barrels, NPC with hat + wave arm
+ const g=new THREE.Group();g.position.set(TRADER.x,0,TRADER.z);g.rotation.y=.7;
+ g.add(mesh('box',0x8a5a44,0,1,1.6,6,2,1.2));[-2.7,2.7].forEach(x=>{g.add(mesh('cyl',0x7f5539,x,2.4,1.6,.22,4.8,.22));g.add(mesh('cyl',0x7f5539,x,2.4,-1.4,.22,4.8,.22));});
+ for(let i=0;i<6;i++){const aw=mesh('box',i%2?0xffffff:0xef476f,-2.5+i,4.75,.1,1,.14,4.4);aw.rotation.x=.18;g.add(aw);}
+ [[-3.6,.6,0xff8500],[3.6,.6,0xffd60a],[-3.6,1.8,0x06d6a0]].forEach(c=>g.add(mesh('box',c[2],c[0],.6,c[1],1.2,1.2,1.2)));
+ g.add(mesh('sph',0xff5d8f,-1.4,2.35,1.6,.55,.55,.55));g.add(mesh('sph',0xffd60a,0,2.35,1.6,.55,.55,.55));g.add(mesh('sph',0x06d6a0,1.4,2.35,1.6,.55,.55,.55));
+ const npc=new THREE.Group();npc.position.set(0,0,-.4);npc.add(mesh('cyl',0x7209b7,0,1.05,0,.78,1.1,.6));npc.add(mesh('sph',0xf2c49b,0,1.98,0,.47,.5,.47));
+ npc.add(mesh('cyl',0xff8500,0,2.42,0,1.05,.16,1.05));npc.add(mesh('cyl',0xff8500,0,2.68,0,.62,.42,.62));
+ window._traderArm=new THREE.Group();_traderArm.position.set(.5,1.45,0);_traderArm.add(mesh('cyl',0xf2c49b,0,.35,0,.24,.8,.24));npc.add(_traderArm);g.add(npc);scene.add(g);
+ sign('🪙 TRADER',TRADER.x,6.2,TRADER.z,'#fb8500');
+}
+const distTo=(o)=>Math.hypot(player.position.x-o.x,player.position.z-o.z);
 // ---------- Animal builder ----------
 function buildAnimal(kind,color,scale){
  const g=new THREE.Group();const dark=new THREE.Color(color).multiplyScalar(.72).getHex();const light=new THREE.Color(color).lerp(new THREE.Color(0xffffff),.45).getHex();
@@ -207,9 +234,10 @@ for(let i=0;i<70;i++){const a=rand(0,Math.PI*2),d=rand(14,125);player.position.s
  built.group.position.set(px,0,pz);built.group.rotation.y=rand(0,6.28);scene.add(built.group);
  creatures.push({id:uid++,sp,...built,trust:0,need:3,tamed:false,dir:rand(0,6.28),timer:rand(1,4),phase:rand(0,9),hop:0});}
 // Restore tamed followers (best 3 shown in world)
-function restorePets(){S.pets.slice(-3).forEach((p,i)=>{const a=A[p.idx];if(!a)return;const built=buildAnimal(a[4],p.color,p.scale);
- built.group.position.set(player.position.x+4+i*3,0,player.position.z-4-i*2);scene.add(built.group);
- creatures.push({id:uid++,sp:{...p,base:a[0],kind:a[4],zone:a[1]},...built,trust:99,need:1,tamed:true,dir:0,timer:2,phase:i,hop:0});});}
+function penSpot(i){const a=i*2.399,r=3+(i%4)*2.2;return[PEN.x+Math.cos(a)*r,PEN.z+Math.sin(a)*r];}
+function restorePets(){S.pets.slice(-14).forEach((p,i)=>{const a=A[p.idx];if(!a)return;const built=buildAnimal(a[4],p.color,p.scale);const[x,z]=penSpot(i);
+ built.group.position.set(x,0,z);scene.add(built.group);
+ creatures.push({id:uid++,sp:{...p,base:a[0],kind:a[4],zone:a[1]},...built,trust:99,need:1,tamed:true,inPen:true,dir:rand(0,6.28),timer:rand(1,3),phase:i,hop:0});});}
 restorePets();
 // Guaranteed first friends near spawn (first tame <60s)
 [[3,6,6],[5,-6,9],[0,9,-4]].forEach(([idx,x,z])=>{const a=A[idx];const built=buildAnimal(a[4],a[5],a[3]);
@@ -230,7 +258,7 @@ const sfx={feed:()=>{beep(660,.12,'sine',.12,990);setTimeout(()=>beep(990,.14,'s
  coin:()=>beep(1320,.1,'square',.05,1760),deny:()=>beep(180,.2,'sawtooth',.06,120),
  gallop:()=>beep(90,.07,'triangle',.05,60),jump:()=>beep(300,.18,'sine',.08,620),quest:()=>[784,988,1175].forEach((f,i)=>setTimeout(()=>beep(f,.2,'triangle',.13),i*120))};
 // ---------- Game state ----------
-let playing=false,riding=null,velY=0,playerY=0,grounded=true,heading=0,camYaw=.6,camPitch=.42,camDist=17,shake=0,fovKick=0,gallopT=0,zoneIdx=0,timeOfDay=.32;
+let playing=false,riding=null,velY=0,playerY=0,grounded=true,heading=0,camYaw=.6,camPitch=.42,camDist=17,camYawT=.6,camPitchT=.42,shake=0,fovKick=0,gallopT=0,zoneIdx=0,timeOfDay=.32,curSpeed=0;const camLook=new THREE.Vector3(0,2.4,0);
 const keys={};let joyVec={x:0,y:0};
 const $=id=>document.getElementById(id);
 function toast(txt,ms=2200){const t=$('toast');t.innerHTML=txt;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),ms);}
@@ -242,6 +270,45 @@ function completeQuest(i){if(S.quest!==i)return;const q=QUESTS[i];S.coins+=q[2];
  toast('🎉 Quest complete!<br><span style="font-size:.55em">+🪙 '+q[2]+' &nbsp;•&nbsp; Next: '+QUESTS[Math.min(S.quest,QUESTS.length-1)][0].replace('🎯 ','')+'</span>',3000);save();}
 function nearest(maxD,tamedOnly){let best=null,bd=maxD;for(const c of creatures){if(tamedOnly&&!c.tamed)continue;if(c===riding)continue;
  const d=c.group.position.distanceTo(player.position);if(d<bd){bd=d;best=c;}}return best?{c:best,d:bd}:null;}
+
+// ---------- Tutorial ----------
+const TUT=[['👋 Welcome to WILDBORN','Move with WASD or the joystick. You only move while you hold a direction — let go and you stop.','move'],
+['🎥 Camera','Drag the screen to look around. Scroll / pinch distance is gentle and stable — no wobble.','camera'],
+['🫐 Feed & tame','Walk to a wild animal and press F (or 🫐) 3 times. Hearts = trust rising.','feed'],
+['🐎 Ride farther','Press R near your tamed friend. Faster mount = you can cross farther wind walls. Shift dash, Space jump.','ride'],
+['🏠 Home Pen','Bring animals home to the fenced HOME PEN (right of spawn). Near it press E to deposit your mount / nearest friend. Ride one from the pen to swap.','pen'],
+['🪙 Trader','Visit the TRADER stall (left of spawn). Press E there to buy berries, sell berries, and buy upgrades.','trader'],
+['🌬️ Wind walls','Each farther land needs a faster mount. Tame, ride, deposit, trade, repeat — dragons wait in Dragonreach!','done']];
+function showTutorial(){const el=$('tutorial');if(S.tutorial>=TUT.length){el.style.display='none';return;}
+ const[t,b]=TUT[S.tutorial];el.style.display='block';el.innerHTML='<b>'+t+'</b><small style="float:right;font-weight:900;opacity:.8">'+(S.tutorial+1)+'/'+TUT.length+'</small><p>'+b+'</p><div class="row"><button class="btn" id="tutNext">'+(S.tutorial===TUT.length-1?'Start exploring!':'Got it →')+'</button><button class="btn" id="tutSkip" style="background:#fff">Skip</button></div>';
+ $('tutNext').onclick=()=>advanceTut();$('tutSkip').onclick=()=>{S.tutorial=TUT.length;save();showTutorial();};}
+function advanceTut(step){if(step&&TUT[S.tutorial]&&TUT[S.tutorial][2]!==step)return;S.tutorial=Math.min(TUT.length,S.tutorial+1);save();showTutorial();
+ if(S.tutorial>=TUT.length)toast('🌿 Tutorial done — explore!<br><span style="font-size:.5em">Quest is top-left. Press ? anytime to replay tutorial.</span>',2600);}
+// ---------- Trader shop ----------
+function openShop(){clearInput();const p=$('panel');p.style.display='block';$('panelTitle').textContent='🪙 Trader';
+ $('dex').textContent='“Berries, saddles, boots — fair prices, friend!”  You have 🪙'+S.coins+' • 🫐'+S.berries;
+ const item=(id,icon,name,desc,price,owned)=>'<div class="shopitem"><div>'+icon+' '+name+'<small>'+desc+'</small></div><button data-shop="'+id+'">'+(owned?'Owned ✓':'🪙 '+price)+'</button></div>';
+ $('pets').innerHTML=item('berries','🫐','10 Berries','Food for taming',30)+item('sell','💰','Sell 5 Berries','Trader pays you 🪙20','+20')
+  +item('saddle','🐎','Swift Saddle','Mounts +15% speed forever',300,S.upgrades.saddle)
+  +item('boots','🥾','Trail Boots','You run +25% faster forever',200,S.upgrades.boots)
+  +item('pack','🎒','Berry Pack','+25 berries right now',70);
+ p.querySelectorAll('button[data-shop]').forEach(b=>b.onclick=()=>buy(b.dataset.shop));}
+function buy(id){const pay=n=>{if(S.coins<n){toast('🪙 Not enough coins<br><span style="font-size:.55em">Do quests, tame animals, or sell berries</span>',2000);sfx.deny();return false;}S.coins-=n;return true;};
+ if(id==='berries'&&pay(30))S.berries+=10;else if(id==='sell'){if(S.berries<5){toast('🫐 Need 5 berries to sell',1600);sfx.deny();return;}S.berries-=5;S.coins+=20;}
+ else if(id==='pack'&&pay(70))S.berries+=25;
+ else if(id==='saddle'&&!S.upgrades.saddle&&pay(300))S.upgrades.saddle=1;
+ else if(id==='boots'&&!S.upgrades.boots&&pay(200))S.upgrades.boots=1;else return;
+ sfx.coin();save();openShop();advanceTut('trader');}
+// ---------- Pen deposit / interact ----------
+function depositToPen(){let c=riding;if(c){riding=null;playerY=0;}else{const n=nearest(10,true);c=n&&n.c;}
+ if(!c){toast('🏠 Bring a tamed friend here<br><span style="font-size:.55em">Ride or lead one to the pen, then press E</span>',2200);return;}
+ const i=creatures.filter(x=>x.inPen).length;const[x,z]=penSpot(i);c.inPen=true;c.group.position.set(x,0,z);c.group.scale.setScalar(c.sp.scale);
+ burst(c.group.position.clone().add(new THREE.Vector3(0,2,0)),0xffd60a,24,5,.18);sfx.tame();
+ toast('🏠 '+c.sp.name+' is home in the pen!<br><span style="font-size:.55em">Press R near any pen friend to ride / swap</span>',2800);advanceTut('pen');save();}
+function interact(){if(!playing)return;
+ if(distTo(TRADER)<9){openShop();return;}
+ if(distTo(PEN)<PEN.r+5){depositToPen();return;}
+ toast('✋ Nothing here<br><span style="font-size:.55em">E works at the 🏠 Home Pen and 🪙 Trader near spawn</span>',1800);}
 function feed(){if(!playing||riding)return;const n=nearest(7,false);if(!n||n.c.tamed){toast('🫐 Find a wild animal first',1400);return;}
  if(S.berries<=0){toast('🫐 No berries!<br><span style="font-size:.55em">Pick pink berry bushes — walk into them</span>',2200);sfx.deny();return;}
  S.berries--;const c=n.c;c.trust++;c.hop=1;c.group.lookAt(player.position.x,0,player.position.z);
@@ -251,43 +318,44 @@ function feed(){if(!playing||riding)return;const n=nearest(7,false);if(!n||n.c.t
  if(c.trust>=c.need&&!c.tamed){c.tamed=true;const pet={idx:c.sp.idx,variant:c.sp.variant,name:c.sp.name,speed:c.sp.speed,color:c.sp.color,scale:c.sp.scale,rarity:c.sp.rarity};
   if(!S.pets.some(p=>p.idx===pet.idx&&p.variant===pet.variant))S.pets.push(pet);
   S.seen[c.sp.idx+'-'+c.sp.variant]=1;S.xp+=80;S.coins+=25;burst(c.group.position.clone().add(new THREE.Vector3(0,2,0)),0xffd60a,34,6,.2);
-  burst(c.group.position.clone().add(new THREE.Vector3(0,2,0)),0xff5d8f,24,5,.18);sfx.tame();shake=Math.max(shake,.25);
+  burst(c.group.position.clone().add(new THREE.Vector3(0,2,0)),0xff5d8f,24,5,.18);sfx.tame();
   toast('💗 TAMED!<br>'+c.sp.name+'<br><span style="font-size:.5em">'+c.sp.rarity+' • Speed '+c.sp.speed+' • Press R to ride!</span>',3200);
   setTimeout(()=>$('barWrap').style.display='none',1600);
-  completeQuest(0);if(S.pets.length>=5)completeQuest(3);
+  c.inPen=false;completeQuest(0);advanceTut('feed');if(S.pets.length>=5)completeQuest(3);
   if(['unicorn','pegasus','griffin','phoenix','dragon'].includes(c.sp.kind))completeQuest(5);
  }save();}
 function toggleRide(){if(!playing)return;
  if(riding){riding.group.scale.setScalar(riding.sp.scale);riding=null;playerY=0;toast('👋 Dismounted',1100);return;}
  const n=nearest(8,true);if(!n){toast('🐾 No tamed friend nearby<br><span style="font-size:.55em">Feed a wild animal to tame it first</span>',2000);sfx.deny();return;}
  riding=n.c;riding.group.scale.setScalar(Math.max(riding.sp.scale,1.05));burst(player.position.clone().add(new THREE.Vector3(0,1.5,0)),0xffffff,16,3,.16);sfx.jump();
- toast('🐎 Riding '+riding.sp.name+'!<br><span style="font-size:.55em">Speed '+riding.sp.speed+' — Shift = dash, Space = jump</span>',2400);completeQuest(1);}
+ riding.inPen=false;toast('🐎 Riding '+riding.sp.name+'!<br><span style="font-size:.55em">Speed '+riding.sp.speed+' — Shift = dash, Space = jump</span>',2400);completeQuest(1);advanceTut('ride');}
 function jump(){if(grounded&&playing){velY=riding?9:7.5;grounded=false;sfx.jump();}}
 // Collection panel
-function openPanel(){const p=$('panel');p.style.display='block';
+function clearInput(){for(const k in keys)keys[k]=false;joyVec={x:0,y:0};}
+function openPanel(){clearInput();const p=$('panel');p.style.display='block';$('panelTitle').textContent='🐾 Your Wildborn';
  $('dex').textContent='Discovered '+Object.keys(S.seen).length+' of 2,304 variants • Best speed '+bestSpeed()+' • Farther lands need faster mounts.';
  $('pets').innerHTML=S.pets.length?S.pets.slice().sort((a,b)=>b.speed-a.speed).map((pet,i)=>
   '<div class="pet"><div>'+pet.name+'<small>'+pet.rarity+' • Speed '+pet.speed+'</small></div><button data-pet="'+pet.name+'">Ride</button></div>').join('')
   :'<p>No friends yet. Feed a bunny, pony or fox in the meadow! 🫐</p>';
  p.querySelectorAll('button[data-pet]').forEach(b=>b.onclick=()=>{const c=creatures.find(x=>x.tamed&&x.sp.name===b.dataset.pet);
-  if(c){c.group.position.set(player.position.x+3,0,player.position.z+3);p.style.display='none';toggleRide();}
+  if(c){c.inPen=false;c.group.position.set(player.position.x+3,0,player.position.z+3);p.style.display='none';if(riding)toggleRide();toggleRide();}
   else toast('🐾 That friend is resting — tame or find it in the wild',2000);});}
 $('bColl').onclick=openPanel;$('closePanel').onclick=()=>$('panel').style.display='none';
-$('bFeed').onclick=feed;$('bRide').onclick=toggleRide;$('bJump').onclick=jump;
-addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyF')feed();if(e.code==='KeyR')toggleRide();if(e.code==='Space'){e.preventDefault();jump();}
- if(e.code==='KeyC')openPanel();if(e.code==='Escape')$('panel').style.display='none';});
-addEventListener('keyup',e=>keys[e.code]=false);
+$('bFeed').onclick=feed;$('bRide').onclick=toggleRide;$('bJump').onclick=jump;$('bUse').onclick=interact;$('bHelp').onclick=()=>{S.tutorial=0;save();showTutorial();};
+addEventListener('keydown',e=>{if(e.repeat)return;keys[e.code]=true;if(e.code==='KeyF')feed();if(e.code==='KeyR')toggleRide();if(e.code==='Space'){e.preventDefault();jump();}
+ if(e.code==='KeyC')openPanel();if(e.code==='KeyE')interact();if(e.code==='Escape')$('panel').style.display='none';});
+addEventListener('keyup',e=>keys[e.code]=false);addEventListener('blur',()=>{for(const k in keys)keys[k]=false;joyVec={x:0,y:0};});document.addEventListener('visibilitychange',()=>{if(document.hidden)for(const k in keys)keys[k]=false;});
 // Camera drag + joystick
-let dragging=false,lx=0,ly=0;
-canvas.addEventListener('pointerdown',e=>{dragging=true;lx=e.clientX;ly=e.clientY;});
-addEventListener('pointermove',e=>{if(!dragging)return;camYaw-=(e.clientX-lx)*.005;camPitch=Math.max(.12,Math.min(1.15,camPitch+(e.clientY-ly)*.004));lx=e.clientX;ly=e.clientY;});
-addEventListener('pointerup',()=>dragging=false);
+let dragging=false,lx=0,ly=0,dragId=null;
+canvas.addEventListener('pointerdown',e=>{if(dragging)return;dragging=true;dragId=e.pointerId;lx=e.clientX;ly=e.clientY;});
+addEventListener('pointermove',e=>{if(!dragging||e.pointerId!==dragId)return;camYawT-=(e.clientX-lx)*.0042;camPitchT=Math.max(.18,Math.min(.95,camPitchT+(e.clientY-ly)*.0032));lx=e.clientX;ly=e.clientY;advanceTut('camera');});
+addEventListener('pointerup',e=>{if(e.pointerId===dragId){dragging=false;dragId=null;}});addEventListener('pointercancel',e=>{if(e.pointerId===dragId){dragging=false;dragId=null;}});
 canvas.addEventListener('wheel',e=>{camDist=Math.max(10,Math.min(30,camDist+e.deltaY*.02));},{passive:true});
 const joy=$('joy'),stick=$('stick');let joyId=null;
 joy.addEventListener('pointerdown',e=>{joyId=e.pointerId;joy.setPointerCapture(e.pointerId);});
 joy.addEventListener('pointermove',e=>{if(e.pointerId!==joyId)return;const r=joy.getBoundingClientRect();
  let dx=(e.clientX-(r.left+r.width/2))/(r.width/2),dy=(e.clientY-(r.top+r.height/2))/(r.height/2);
- const m=Math.hypot(dx,dy);if(m>1){dx/=m;dy/=m;}joyVec={x:dx,y:dy};stick.style.left=(34+dx*32)+'px';stick.style.top=(34+dy*32)+'px';});
+ const m=Math.hypot(dx,dy);if(m>1){dx/=m;dy/=m;}if(m<.18){dx=0;dy=0;}joyVec={x:dx,y:dy};stick.style.left=(34+dx*32)+'px';stick.style.top=(34+dy*32)+'px';});
 const joyEnd=()=>{joyId=null;joyVec={x:0,y:0};stick.style.left='34px';stick.style.top='34px';};
 joy.addEventListener('pointerup',joyEnd);joy.addEventListener('pointercancel',joyEnd);
 // Minimap
@@ -296,26 +364,26 @@ function drawMap(){map.clearRect(0,0,236,236);const cx=118,cy=118,sc=112/980;
  for(let i=ZONES.length-1;i>=0;i--){map.beginPath();map.arc(cx,cy,ZONES[i].r*sc,0,7);map.fillStyle='#'+new THREE.Color(ZONES[i].ground).getHexString();map.fill();}
  map.fillStyle='#fff';creatures.forEach(c=>{if(c.tamed)return;map.beginPath();map.arc(cx+c.group.position.x*sc,cy+c.group.position.z*sc,2.4,0,7);map.fill();});
  map.fillStyle='#ffd60a';map.strokeStyle='#000';map.beginPath();map.arc(cx+player.position.x*sc,cy+player.position.z*sc,6,0,7);map.fill();map.stroke();
- map.fillStyle='#fff';map.font='bold 17px sans-serif';map.fillText('N',cx-6,20);}
+ map.font='bold 15px sans-serif';map.fillText('🏠',cx+PEN.x*sc-8,cy+PEN.z*sc+6);map.fillText('🪙',cx+TRADER.x*sc-8,cy+TRADER.z*sc+6);map.fillStyle='#fff';map.font='bold 17px sans-serif';map.fillText('N',cx-6,20);}
 // ---------- Main loop ----------
 const clock=new THREE.Clock();let spawnT=0,mapT=0,berryMsgT=0;
 function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.1);const t=clock.elapsedTime;
  timeOfDay=(timeOfDay+dt/420)%1;const dayAmt=Math.max(.25,Math.sin(timeOfDay*Math.PI*2)*.5+.75);
  sun.intensity=1.25*dayAmt;sun.position.set(player.position.x+Math.cos(timeOfDay*6.28)*140,Math.max(35,Math.sin(timeOfDay*6.28)*150+60),player.position.z+60);
  sun.target.position.copy(player.position);
- clouds.forEach((c,i)=>{c.position.x+=dt*(1.2+i%3*.4);if(c.position.x>800)c.position.x=-800;});
+ clouds.forEach((c,i)=>{c.position.x+=dt*(1.2+i%3*.4);if(c.position.x>800)c.position.x=-800;});if(window._traderArm)_traderArm.rotation.z=-2.4+Math.sin(t*3)*.35;
  // Input direction (camera relative)
  let ix=(keys.KeyD?1:0)-(keys.KeyA?1:0)+joyVec.x, iz=(keys.KeyS?1:0)-(keys.KeyW?1:0)+joyVec.y;
- const mag=Math.hypot(ix,iz);if(mag>1){ix/=mag;iz/=mag;}
+ let mag=Math.hypot(ix,iz);if(mag<.18){ix=0;iz=0;mag=0;}else if(mag>1){ix/=mag;iz/=mag;mag=1;}
  const sin=Math.sin(camYaw),cos=Math.cos(camYaw);
  const mx=ix*cos-iz*sin, mz=-ix*sin-iz*cos; // world move
- const moving=playing&&mag>.12;
- let speed=0;
+ const moving=playing&&mag>0;if(moving)advanceTut('move');
+ let speed=0;curSpeed=0;
  if(moving){const dash=(keys.ShiftLeft||keys.ShiftRight)?1.45:1;
-  speed=riding?riding.sp.speed*.62*dash:9.5*dash;
+  speed=(riding?riding.sp.speed*.62*(S.upgrades.saddle?1.15:1):9.5*(S.upgrades.boots?1.25:1))*dash*mag;
   const targetHeading=Math.atan2(mx,mz);let dh=targetHeading-heading;
   while(dh>Math.PI)dh-=Math.PI*2;while(dh<-Math.PI)dh+=Math.PI*2;heading+=dh*Math.min(1,dt*10);
-  let nx=player.position.x+Math.sin(heading)*speed*dt, nz=player.position.z+Math.cos(heading)*speed*dt;
+  const ml=Math.hypot(mx,mz)||1;let nx=player.position.x+(mx/ml)*speed*dt, nz=player.position.z+(mz/ml)*speed*dt;
   const nd=Math.hypot(nx,nz),curD=Math.hypot(player.position.x,player.position.z);
   // Wind-wall gating: entering a new zone needs mount speed
   const nzIdx=ZONES.findIndex(z=>nd<z.r);const req=nzIdx>0?ZONES[nzIdx].req:0;
@@ -326,13 +394,13 @@ function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDel
     burst(player.position.clone().add(new THREE.Vector3(0,2,0)),0xffffff,20,3,.2);}
   }
   if(nd>972){const ang=Math.atan2(nz,nx);nx=Math.cos(ang)*972;nz=Math.sin(ang)*972;}
-  player.position.x=nx;player.position.z=nz;
+  player.position.x=nx;player.position.z=nz;curSpeed=speed;
   if(riding&&Math.random()<dt*speed*.55)burst(player.position.clone().add(new THREE.Vector3(rand(-.6,.6),.25,rand(-.6,.6))),0xe8dcc3,2,1.1,.2);
   gallopT-=dt;if(riding&&gallopT<=0){sfx.gallop();gallopT=Math.max(.16,7/speed);}
  }
  // Jump / gravity
  if(!grounded||playerY>0){playerY+=velY*dt;velY-=24*dt;
-  if(playerY<=0){playerY=0;velY=0;grounded=true;burst(player.position.clone().add(new THREE.Vector3(0,.2,0)),0xe8dcc3,10,1.4,.18);shake=Math.max(shake,.08);}}
+  if(playerY<=0){playerY=0;velY=0;grounded=true;burst(player.position.clone().add(new THREE.Vector3(0,.2,0)),0xe8dcc3,10,1.4,.18);}}
  player.rotation.y=heading;
  const runPhase=t*(riding?11:9);
  _pLegs.forEach((l,i)=>{l.rotation.x=moving?Math.sin(runPhase+(i%2)*Math.PI)*.75:Math.sin(t*2+i)*.05;});
@@ -346,7 +414,8 @@ function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDel
  for(const c of creatures){if(c===riding)continue;if(c.group.position.distanceTo(player.position)>150&&!c.tamed)continue;const p=c.group.position;const d=p.distanceTo(player.position);
   c.timer-=dt;if(c.timer<=0){c.timer=rand(1.5,4.5);c.dir=rand(0,Math.PI*2);}
   let sp=0;
-  if(c.tamed&&d>9){c.dir=Math.atan2(player.position.x-p.x,player.position.z-p.z);sp=Math.min(20,c.sp.speed*.55);}
+  if(c.inPen){if(c.timer>1.4)sp=1.6;const pd=Math.hypot(p.x-PEN.x,p.z-PEN.z);if(pd>PEN.r-2)c.dir=Math.atan2(PEN.x-p.x,PEN.z-p.z);}
+   else if(c.tamed&&d>9){c.dir=Math.atan2(player.position.x-p.x,player.position.z-p.z);sp=Math.min(20,c.sp.speed*.55);}
   else if(!c.tamed&&d<6&&moving&&!riding){c.dir=Math.atan2(p.x-player.position.x,p.z-player.position.z);sp=7;} // shy!
   else if(c.timer>1.2)sp=2.2;
   if(sp){p.x+=Math.sin(c.dir)*sp*dt;p.z+=Math.cos(c.dir)*sp*dt;const dd=Math.hypot(p.x,p.z);if(dd>968){p.x*=968/dd;p.z*=968/dd;c.dir+=Math.PI;}
@@ -380,22 +449,24 @@ function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDel
  $('zone').innerHTML=z.icon+' '+z.name+'<small>Distance '+Math.round(dist)+'m • '+(riding?'Riding '+riding.sp.name+' ('+riding.sp.speed+')':'On foot — ride to go farther')+'</small>';
  $('kmh').textContent=Math.round(speed*1.6);
  const n=nearest(7,false);
- if(playing){if(riding)$('prompt').innerHTML='🐎 '+riding.sp.name+' • '+riding.sp.speed+' speed<small>Shift dash • Space jump • R dismount • Faster mount = farther lands</small>';
+ if(playing){if(distTo(TRADER)<9)$('prompt').innerHTML='🪙 Trader<small>Press E / ✋ to shop — berries, sell, upgrades</small>';
+   else if(distTo(PEN)<PEN.r+5)$('prompt').innerHTML='🏠 Home Pen ('+creatures.filter(c=>c.inPen).length+' home)<small>Press E / ✋ deposit • R near a pen friend to ride / swap</small>';
+   else if(riding)$('prompt').innerHTML='🐎 '+riding.sp.name+' • '+riding.sp.speed+' speed<small>Shift dash • Space jump • R dismount • Faster mount = farther lands</small>';
   else if(n&&!n.c.tamed)$('prompt').innerHTML=n.c.sp.rarity+' • '+n.c.sp.name+' • Speed '+n.c.sp.speed+'<small>Press F / 🫐 to feed ('+n.c.trust+'/'+n.c.need+' trust) • Berries: '+S.berries+'</small>';
   else if(n&&n.c.tamed)$('prompt').innerHTML='💗 '+n.c.sp.name+'<small>Press R / 🐎 to ride • Speed '+n.c.sp.speed+'</small>';
-  else $('prompt').innerHTML='Explore the '+z.name+'<small>WASD move • Drag camera • F feed • R ride • C collection</small>';}
+  else $('prompt').innerHTML='Explore the '+z.name+'<small>WASD move • Drag camera • F feed • R ride • E pen/trader • C collection</small>';}
  mapT-=dt;if(mapT<=0){mapT=.25;drawMap();}
- // Camera: smooth follow + look-ahead + shake + FOV kick
- const targetFov=58+(riding&&moving?Math.min(14,speed*.32):0);fovKick+=(targetFov-camera.fov)*Math.min(1,dt*4);
- if(Math.abs(fovKick)>.01){camera.fov+=fovKick;camera.updateProjectionMatrix();}
- shake=Math.max(0,shake-dt*1.6);
- const cd=camDist+(riding?4:0);
+ // Camera: stable damped follow, NO random shake/wobble
+ const sprinting=riding&&moving&&(keys.ShiftLeft||keys.ShiftRight);
+ const targetFov=58+(sprinting?4:0);camera.fov+=(targetFov-camera.fov)*Math.min(1,dt*2.2);camera.updateProjectionMatrix();
+ camYaw+=(camYawT-camYaw)*(1-Math.exp(-7*dt));camPitch+=(camPitchT-camPitch)*(1-Math.exp(-7*dt));
+ const cd=camDist+(riding?3:0);
  const camTarget=new THREE.Vector3(player.position.x-Math.sin(camYaw)*Math.cos(camPitch)*cd,
   player.position.y+Math.sin(camPitch)*cd+3,player.position.z-Math.cos(camYaw)*Math.cos(camPitch)*cd);
- camera.position.lerp(camTarget,1-Math.exp(-6*dt));
- camera.position.x+=rand(-shake,shake)*.5;camera.position.y+=rand(-shake,shake)*.5;
- camera.lookAt(player.position.x+Math.sin(heading)*2,player.position.y+2.4,player.position.z+Math.cos(heading)*2);
- if(!playing){const a=t*.12;camera.position.set(Math.cos(a)*34,15+Math.sin(t*.3)*3,Math.sin(a)*34);camera.lookAt(0,2,0);}
+ camera.position.lerp(camTarget,1-Math.exp(-5.5*dt));
+ const lookT=new THREE.Vector3(player.position.x,player.position.y+2.4,player.position.z);
+ camLook.lerp(lookT,1-Math.exp(-8*dt));camera.lookAt(camLook);
+ if(!playing){camera.position.set(26,15,34);camera.lookAt(0,2,-8);}
  renderer.render(scene,camera);
 }
 updateHUD();animate();
@@ -404,7 +475,7 @@ window.WILDBORN={get state(){return{playing,creatures:creatures.length,pets:S.pe
  start:()=>$('play').click(),feed,ride:toggleRide,
  teleport:(x,z)=>{player.position.set(x,0,z);},
  giveBerries:n=>{S.berries+=n;save();},
- nearestWild:()=>{const n=nearest(999,false);return n&&!n.c.tamed?[n.c.group.position.x,n.c.group.position.z,n.c.sp.name]:null;}};
+ nearestWild:()=>{const n=nearest(999,false);return n&&!n.c.tamed?[n.c.group.position.x,n.c.group.position.z,n.c.sp.name]:null;},interact,openShop,buy,depositToPen,showTutorial,advanceTut,setKey:(c,v)=>keys[c]=v,pen:PEN,trader:TRADER,get extra(){return{tutorial:S.tutorial,penCount:creatures.filter(c=>c.inPen).length,coins:S.coins,speed:curSpeed,cam:[camera.position.x,camera.position.y,camera.position.z],upgrades:S.upgrades};}};
 $('play').onclick=()=>{playing=true;$('menu').style.display='none';document.body.classList.remove('menu-open');beep(523,.15,'triangle',.12);setTimeout(()=>beep(784,.2,'triangle',.12),120);
- toast('🌿 Welcome to WILDBORN!<br><span style="font-size:.5em">Feed a wild animal with F — earn its trust, then ride it farther.</span>',3400);};
+ camYaw=camYawT=.6;camPitch=camPitchT=.42;camera.position.set(player.position.x-Math.sin(camYaw)*15,10,player.position.z-Math.cos(camYaw)*15);camLook.set(player.position.x,2.4,player.position.z);showTutorial();toast('🌿 Welcome to WILDBORN!<br><span style="font-size:.5em">Follow the tutorial card — pen 🏠 right, trader 🪙 left.</span>',3200);};
 </script></body></html>
