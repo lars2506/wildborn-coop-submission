@@ -10,18 +10,19 @@
 .card{width:min(680px,94vw);text-align:center;padding:28px}.card h1{font-size:clamp(42px,9vw,82px);margin:0;letter-spacing:.08em}.card p{font-size:18px;line-height:1.5}
 button{border:0;border-radius:999px;padding:12px 20px;font-weight:900;font-size:16px;background:linear-gradient(#ffe27a,#ff9d45);color:#352000;cursor:pointer;box-shadow:0 6px 18px #0007}button:active{transform:scale(.97)}
 #modal{position:fixed;inset:0;z-index:15;display:none;place-items:center;background:#0008}.modalCard{width:min(620px,94vw);max-height:88vh;overflow:auto}.row{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid #fff2}.row button{padding:8px 13px;font-size:14px}
+#timer{left:50%;top:78px;transform:translateX(-50%);text-align:center;font-weight:900;display:none;min-width:280px}#timer .bar{margin-top:6px}#timer i{background:linear-gradient(90deg,#ff5a5a,#ffe27a,#62e6a7)}
 #tut{left:50%;bottom:92px;transform:translateX(-50%);width:min(560px,94vw);text-align:center}#tut b{color:#ffd66e}
 #joy{left:22px;bottom:24px;width:118px;height:118px;border-radius:50%;background:#fff2;border:2px solid #fff5;display:none;touch-action:none}#stick{position:absolute;left:39px;top:39px;width:40px;height:40px;border-radius:50%;background:#fffb}
 .touchBtns{right:180px;bottom:24px;display:none;gap:8px}.touchBtns button{width:58px;height:58px;padding:0}
 @media(pointer:coarse){#joy{display:block}.touchBtns{display:flex}#stats{font-size:12px;min-width:150px}#quest{display:none}#radar{width:112px;height:112px}.brand{font-size:17px}}
 .bar{height:8px;background:#fff3;border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,#62e6a7,#ffe27a)}
 </style></head><body>
-<div id=menu><div class="card panel"><h1>🥚 WILDBORN</h1><p>Find glowing eggs with your radar. Bring them home, place them in one of <b>5 nests</b>, hatch a random creature of that rarity, then ride it farther into mountains, lakes and magical lands for rarer eggs.</p><button id=play>▶ Play</button><p class=sub>WASD move • Drag camera • E interact • R ride/dismount • Shift sprint • Space fly/jump • Q radar ping</p></div></div>
+<div id=menu><div class="card panel"><h1>🥚 WILDBORN</h1><p>Find glowing eggs with your radar. Bring them home, place them in one of <b>5 nests</b>, hatch a random creature of that rarity, then ride it farther into mountains, lakes and magical lands for rarer eggs.</p><button id=play>▶ Play</button><p class=sub>WASD move • Drag camera • E interact • R ride/dismount • Shift sprint • Space jump (hold while riding a flyer to fly) • Left/Right-drag camera • Egg pickup starts return timer! • Q radar ping</p></div></div>
 <div id=top class=hud><div class=panel><div class=brand>WILDBORN</div><div class=sub id=zone>Home Meadow</div></div><div class=panel id=clock>☀️ Day</div></div>
-<div id=stats class="hud panel"></div><div id=quest class="hud panel"></div>
+<div id=timer class="hud panel"></div><div id=stats class="hud panel"></div><div id=quest class="hud panel"></div>
 <div id=tut class="hud panel"></div><div id=prompt class="hud panel"></div><div id=toast class=hud></div>
 <div id=radarWrap class="hud panel"><canvas id=radar width=300 height=300></canvas><div id=radarText>📡 Radar</div></div>
-<div id=joy class=hud><div id=stick></div></div><div class="hud touchBtns"><button id=btnE>E</button><button id=btnR>Ride</button><button id=btnQ>📡</button></div>
+<div id=joy class=hud><div id=stick></div></div><div class="hud touchBtns"><button id=btnE>E</button><button id=btnR>Ride</button><button id=btnQ>📡</button><button id=btnJump>⬆</button></div>
 <div id=modal><div class="modalCard panel" id=modalCard></div></div>
 <script>/* Three.js r128 MIT embedded for reliability */
 /**
@@ -35,48 +36,54 @@ button{border:0;border-radius:999px;padding:12px 20px;font-weight:900;font-size:
 <script>
 const $=id=>document.getElementById(id),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t,rand=(a,b)=>a+Math.random()*(b-a),dist2=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const RAR={common:{name:'Common',color:0xf3dfba,css:'#f3dfba',time:10,icon:'🤍'},rare:{name:'Rare',color:0x39d6c0,css:'#39d6c0',time:35,icon:'💠'},epic:{name:'Epic',color:0xa86bff,css:'#a86bff',time:90,icon:'🔮'},legendary:{name:'Legendary',color:0xffc83d,css:'#ffc83d',time:180,icon:'👑'}};
-const SPECIES={common:[['Meadow Pony',15,'land','🐴',0xb9825a],['Swift Fox',17,'land','🦊',0xe07a35],['River Otter',14,'swim','🦦',0x7a5230],['Hill Deer',18,'land','🦌',0xa97a4f]],rare:[['Storm Wolf',23,'land','🐺',0x77879b],['Canyon Raptor',25,'fly','🦅',0x9a6a3a],['Lake Serpent',22,'swim','🐍',0x2fae8f],['Frost Bear',21,'land','🐻',0xdde8ee]],epic:[['Unicorn',31,'land','🦄',0xf4f0ff],['Griffin',34,'fly','🦁',0xc99a55],['Crystal Stag',30,'land','✨',0x8fd8ff],['Ember Drake',33,'fly','🐲',0xd94f30]],legendary:[['Ancient Dragon',44,'fly','🐉',0x7b3fd4],['Phoenix',47,'fly','🔥',0xff7a2f],['Star Unicorn',42,'land','🌟',0xffffff],['Abyss Leviathan',40,'swim','🌊',0x2456c8]]};
+const SPECIES={common:[['Meadow Pony',15,'land','🐴',0xb9825a],['Swift Fox',17,'land','🦊',0xe07a35],['River Otter',14,'swim','🦦',0x7a5230],['Hill Deer',18,'land','🦌',0xa97a4f]],rare:[['Storm Wolf',23,'land','🐺',0x77879b],['Canyon Raptor',25,'fly','🦅',0x9a6a3a],['Lake Serpent',22,'swim','🐍',0x2fae8f],['Frost Bear',21,'land','🐻',0xdde8ee]],epic:[['Unicorn',31,'land','🦄',0xf4f0ff],['Griffin',34,'fly','🦁',0xc99a55],['Crystal Stag',30,'land','✨',0x8fd8ff],['Ember Drake',33,'fly','🐲',0xd94f30],['Pegasus',35,'fly','🪽',0xf7fbff]],legendary:[['Ancient Dragon',44,'fly','🐉',0x7b3fd4],['Phoenix',47,'fly','🔥',0xff7a2f],['Star Unicorn',42,'land','🌟',0xffffff],['Abyss Leviathan',40,'swim','🌊',0x2456c8]]};
 let S;try{S=JSON.parse(localStorage.getItem('wildborn-eggs-v1'))}catch(e){}
 if(!S||S.v!==1)S={v:1,coins:120,eggs:{common:1,rare:0,epic:0,legendary:0},animals:[],nests:[null,null,null,null,null],up:{radar:1,boots:0,saddle:0,basket:0,home:0},quest:0,tut:0,hatched:0,collected:0};
 const save=()=>localStorage.setItem('wildborn-eggs-v1',JSON.stringify(S));
-const scene=new THREE.Scene();scene.fog=new THREE.Fog(0xbfe3f2,90,430);
-const camera=new THREE.PerspectiveCamera(58,innerWidth/innerHeight,.1,1200);
+const scene=new THREE.Scene();scene.fog=new THREE.Fog(0xbfe3f2,130,760);
+const camera=new THREE.PerspectiveCamera(58,innerWidth/innerHeight,.1,2200);
 const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.75));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;document.body.appendChild(renderer.domElement);
 const hemi=new THREE.HemisphereLight(0xcfeaff,0x355e2e,.72);scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xffe3b3,1.55);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-90;sun.shadow.camera.right=90;sun.shadow.camera.top=90;sun.shadow.camera.bottom=-90;scene.add(sun,sun.target);
-const MAT=(c,r=.85,e=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:.03,emissive:e,emissiveIntensity:e?.55:0,flatShading:true});
+const MAT=(c,r=.85,e=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:.03,emissive:e,emissiveIntensity:e?.55:0,flatShading:false});
 function mesh(geo,mat,x=0,y=0,z=0,parent=scene){const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
 function noise(x,z){return Math.sin(x*.035)*Math.cos(z*.041)*4+Math.sin(x*.011+z*.017)*7+Math.cos(x*.09-z*.06)*1.4}
-function height(x,z){const r=Math.hypot(x,z);let h=noise(x,z)*clamp((r-35)/90,0,1);const ang=Math.atan2(z,x);const ridge=Math.pow(Math.max(0,Math.sin(ang*3+1.2)),3)*clamp((r-150)/170,0,1)*55;h+=ridge+clamp((r-250)/100,0,1)*28;const lake=Math.exp(-(((x-145)**2)+((z-125)**2))/2600);h-=lake*13;const home=clamp((r-24)/28,0,1);return h*home}
-function biome(x,z){const r=Math.hypot(x,z);if(r<48)return['Home Meadow',0x2f7a38];if(Math.hypot(x-145,z-125)<55)return['Mirror Lake',0x2f7fa8];const a=Math.atan2(z,x);if(r>245)return['Starfall Grove',0x4b338f];if(a>-2.4&&a<-.5)return['Frostpeak',0xa9c9dd];if(a>= -.5&&a<.8)return['Amber Canyon',0x9a652c];if(a>=.8&&a<2.2)return['Ember Wastes',0x40333a];return['Mistpine Forest',0x17684a]}
+function height(x,z){const r=Math.hypot(x,z);let h=noise(x,z)*clamp((r-35)/90,0,1);const ang=Math.atan2(z,x);const ridge=Math.pow(Math.max(0,Math.sin(ang*3+1.2)),3)*clamp((r-260)/300,0,1)*72;h+=ridge+clamp((r-460)/180,0,1)*36;const lake=Math.exp(-(((x-145)**2)+((z-125)**2))/2600);h-=lake*13;const home=clamp((r-24)/28,0,1);return h*home}
+function biome(x,z){const r=Math.hypot(x,z);if(r<95)return['Home Meadow',0x3e7d3e];if(Math.hypot(x-145,z-125)<55)return['Mirror Lake',0x2f7fa8];const a=Math.atan2(z,x);if(r>500)return['Starfall Grove',0x4b338f];if(r>210&&a>-2.4&&a<-.5)return['Frostpeak',0x9db8c8];if(r>210&&a>= -.5&&a<.8)return['Amber Canyon',0x9a6b3d];if(r>210&&a>=.8&&a<2.2)return['Ember Wastes',0x4a3a3d];return['Mistpine Forest',0x2e6b46]}
 // terrain
-{const g=new THREE.PlaneGeometry(720,720,150,150);g.rotateX(-Math.PI/2);const p=g.attributes.position,cols=[];for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),h=height(x,z);p.setY(i,h);let c=new THREE.Color(biome(x,z)[1]);if(h>24)c.lerp(new THREE.Color(0x8a8f99),clamp((h-24)/25,0,1));if(h>48)c.lerp(new THREE.Color(0xffffff),clamp((h-48)/22,0,1));if(h<-2)c.set(0xcbb27a);c.offsetHSL(0,0,noise(x*2,z*2)*.012);cols.push(c.r,c.g,c.b)}g.setAttribute('color',new THREE.Float32BufferAttribute(cols,3));g.computeVertexNormals();const t=new THREE.Mesh(g,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.95,flatShading:true}));t.receiveShadow=true;scene.add(t);
+{const g=new THREE.PlaneGeometry(1500,1500,190,190);g.rotateX(-Math.PI/2);const p=g.attributes.position,cols=[];for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),h=height(x,z);p.setY(i,h);let c=new THREE.Color(biome(x,z)[1]);if(Math.hypot(x,z)>500)c.lerp(new THREE.Color(0x6b4fae),.55);if(h>42)c.lerp(new THREE.Color(0x7d838d),clamp((h-42)/28,0,1));if(h>78)c.lerp(new THREE.Color(0xffffff),clamp((h-78)/24,0,1));if(h<-2)c.set(0xcbb27a);c.offsetHSL(0,0,noise(x*2,z*2)*.012);cols.push(c.r,c.g,c.b)}g.setAttribute('color',new THREE.Float32BufferAttribute(cols,3));g.computeVertexNormals();const t=new THREE.Mesh(g,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.95,flatShading:true}));t.receiveShadow=true;scene.add(t);
 const water=mesh(new THREE.CircleGeometry(58,48),new THREE.MeshStandardMaterial({color:0x2fa8d8,transparent:true,opacity:.78,roughness:.15,metalness:.1}),145,-1.2,125);water.rotation.x=-Math.PI/2;water.castShadow=false;
 // sky dome + clouds
-const sky=mesh(new THREE.SphereGeometry(800,24,12),new THREE.MeshBasicMaterial({color:0x8fd0ef,side:THREE.BackSide,fog:false}),0,0,0);sky.castShadow=sky.receiveShadow=false;
-for(let i=0;i<28;i++){const cl=new THREE.Group();for(let j=0;j<4;j++)mesh(new THREE.SphereGeometry(rand(5,11),7,5),MAT(0xffffff,1),j*7-10,rand(-1,1),rand(-3,3),cl).scale.y=.45;cl.position.set(rand(-360,360),rand(75,120),rand(-360,360));scene.add(cl)}
+const sky=mesh(new THREE.SphereGeometry(1400,24,12),new THREE.MeshBasicMaterial({color:0x8fd0ef,side:THREE.BackSide,fog:false}),0,0,0);sky.castShadow=sky.receiveShadow=false;
+for(let i=0;i<28;i++){const cl=new THREE.Group();for(let j=0;j<4;j++)mesh(new THREE.SphereGeometry(rand(5,11),7,5),MAT(0xffffff,1),j*7-10,rand(-1,1),rand(-3,3),cl).scale.y=.45;cl.position.set(rand(-650,650),rand(95,170),rand(-650,650));scene.add(cl)}
 }
 function tree(x,z,s=1,c=0x2e7d46){const g=new THREE.Group();g.position.set(x,height(x,z),z);mesh(new THREE.CylinderGeometry(.45*s,.7*s,4*s,7),MAT(0x7a4b28),0,2*s,0,g);for(let i=0;i<3;i++)mesh(new THREE.ConeGeometry((3-i*.65)*s,4.5*s,8),MAT(c),0,(5+i*2)*s,0,g);scene.add(g)}
 function rock(x,z,s=1,c=0x7d838d){const m=mesh(new THREE.DodecahedronGeometry(s,0),MAT(c),x,height(x,z)+s*.45,z);m.rotation.set(rand(0,3),rand(0,3),rand(0,3));return m}
 function crystal(x,z,s=1,c=0x9b6bff){const m=mesh(new THREE.OctahedronGeometry(s,0),MAT(c,.25,c),x,height(x,z)+s,z);m.scale.y=2.2;m.rotation.z=rand(-.25,.25)}
-for(let i=0;i<520;i++){const a=rand(0,Math.PI*2),r=55+Math.pow(Math.random(),.75)*300,x=Math.cos(a)*r,z=Math.sin(a)*r,b=biome(x,z)[0];if(b.includes('Lake'))continue;if(b.includes('Forest')||b.includes('Meadow'))tree(x,z,rand(.8,1.7),b.includes('Forest')?0x176b4d:0x3d9b4f);else if(b.includes('Frost'))tree(x,z,rand(.8,1.4),0xbfe3ee);else if(b.includes('Starfall'))crystal(x,z,rand(.8,2.4),Math.random()<.5?0xa86bff:0x55e6ff);else if(b.includes('Ember'))crystal(x,z,rand(.6,1.8),0xff5a26);else rock(x,z,rand(.7,2.6),b.includes('Canyon')?0xb97b45:0x7d838d)}
-for(let i=0;i<180;i++){const a=rand(0,6.28),r=rand(50,340),x=Math.cos(a)*r,z=Math.sin(a)*r;rock(x,z,rand(.5,2.2))}
+for(let i=0;i<760;i++){const a=rand(0,Math.PI*2),r=55+Math.pow(Math.random(),.8)*610,x=Math.cos(a)*r,z=Math.sin(a)*r,b=biome(x,z)[0];if(b.includes('Lake'))continue;if(b.includes('Forest')||b.includes('Meadow'))tree(x,z,rand(.8,1.7),b.includes('Forest')?0x176b4d:0x3d9b4f);else if(b.includes('Frost'))tree(x,z,rand(.8,1.4),0xbfe3ee);else if(b.includes('Starfall'))crystal(x,z,rand(.8,2.4),Math.random()<.5?0xa86bff:0x55e6ff);else if(b.includes('Ember'))crystal(x,z,rand(.6,1.8),0xff5a26);else rock(x,z,rand(.7,2.6),b.includes('Canyon')?0xb97b45:0x7d838d)}
+for(let i=0;i<260;i++){const a=rand(0,6.28),r=rand(50,660),x=Math.cos(a)*r,z=Math.sin(a)*r;rock(x,z,rand(.5,2.2))}
+// grass tufts, flowers, bushes (instanced for performance)
+{const dummy=new THREE.Object3D();const grass=new THREE.InstancedMesh(new THREE.ConeGeometry(.32,1.15,5),MAT(0x357a42,.95),2200);let gi=0;for(let i=0;i<2200;i++){const a=rand(0,6.28),r=18+Math.pow(Math.random(),.7)*620,x=Math.cos(a)*r,z=Math.sin(a)*r;dummy.position.set(x,height(x,z)+.5,z);dummy.rotation.set(rand(-.18,.18),rand(0,6),rand(-.18,.18));const sc=rand(.7,1.9);dummy.scale.set(sc,sc,sc);dummy.updateMatrix();grass.setMatrixAt(gi++,dummy.matrix)}grass.instanceMatrix.needsUpdate=true;scene.add(grass);
+const flowers=new THREE.InstancedMesh(new THREE.SphereGeometry(.22,7,6),new THREE.MeshStandardMaterial({roughness:.6,emissive:0x331111}),500);const fc=[0xff6b9d,0xffd66e,0xffffff,0xa86bff,0xff8c42];for(let i=0;i<500;i++){const a=rand(0,6.28),r=rand(25,520),x=Math.cos(a)*r,z=Math.sin(a)*r;dummy.position.set(x,height(x,z)+.65,z);dummy.rotation.set(0,0,0);dummy.scale.setScalar(rand(.8,1.6));dummy.updateMatrix();flowers.setMatrixAt(i,dummy.matrix);flowers.setColorAt(i,new THREE.Color(fc[i%5]))}flowers.instanceMatrix.needsUpdate=true;if(flowers.instanceColor)flowers.instanceColor.needsUpdate=true;scene.add(flowers);
+for(let i=0;i<130;i++){const a=rand(0,6.28),r=rand(48,600),x=Math.cos(a)*r,z=Math.sin(a)*r,b=biome(x,z)[0];if(b.includes('Lake')||b.includes('Canyon'))continue;const bush=mesh(new THREE.SphereGeometry(rand(1,2.2),9,7),MAT(b.includes('Frost')?0xcfe6ef:b.includes('Starfall')?0x5b439e:0x2c7a45,.95),x,height(x,z)+.8,z);bush.scale.y=.65}}
+// distant snow mountains
+for(let i=0;i<16;i++){const a=i/16*6.28+.2,r=rand(980,1150),x=Math.cos(a)*r,z=Math.sin(a)*r,h=rand(130,230);const m=mesh(new THREE.ConeGeometry(rand(110,170),h,7),MAT(0x6f7f96,.95),x,h/2-8,z);m.rotation.y=rand(0,3);const cap=mesh(new THREE.ConeGeometry(42,h*.34,7),MAT(0xffffff,.9),x,h*.82,z);cap.rotation.y=m.rotation.y}
 // structures ruins towers arches
 function ruin(x,z,c=0xb8a88e){const g=new THREE.Group();g.position.set(x,height(x,z),z);g.rotation.y=rand(0,3);for(let i=-1;i<=1;i+=2){mesh(new THREE.BoxGeometry(2,11,2),MAT(c),i*5,5.5,0,g);mesh(new THREE.BoxGeometry(2.8,1.2,2.8),MAT(c),i*5,11,0,g)}mesh(new THREE.BoxGeometry(13,2,2.4),MAT(c),0,12,0,g);scene.add(g)}
-[[90,-80],[-120,-90],[190,40],[-210,90],[40,-230],[-60,260],[270,-150]].forEach(p=>ruin(p[0],p[1]));
-function tower(x,z){const g=new THREE.Group();g.position.set(x,height(x,z),z);mesh(new THREE.CylinderGeometry(5,6,24,10),MAT(0x9b8d78),0,12,0,g);mesh(new THREE.ConeGeometry(7,8,10),MAT(0x7b3f68),0,28,0,g);mesh(new THREE.BoxGeometry(2,3,.3),MAT(0xffd66e,.4,0xffaa22),0,18,5.1,g);scene.add(g)}tower(-170,-170);tower(240,190);
+[[150,-130],[-210,-160],[330,70],[-370,150],[70,-410],[-110,460],[470,-260],[-520,-300],[560,320]].forEach(p=>ruin(p[0],p[1]));
+function tower(x,z){const g=new THREE.Group();g.position.set(x,height(x,z),z);mesh(new THREE.CylinderGeometry(5,6,24,10),MAT(0x9b8d78),0,12,0,g);mesh(new THREE.ConeGeometry(7,8,10),MAT(0x7b3f68),0,28,0,g);mesh(new THREE.BoxGeometry(2,3,.3),MAT(0xffd66e,.4,0xffaa22),0,18,5.1,g);scene.add(g)}tower(-300,-300);tower(430,330);tower(-560,260);
 // HOME
 const home=new THREE.Group();scene.add(home);
 {mesh(new THREE.BoxGeometry(18,8,14),MAT(0xe8c99a),-14,4,-12,home);mesh(new THREE.BoxGeometry(19,1.2,15),MAT(0x8b5e34),-14,.6,-12,home);const roof=mesh(new THREE.ConeGeometry(14,7,4),MAT(0x9e3327),-14,11.5,-12,home);roof.rotation.y=Math.PI/4;roof.scale.z=.78;mesh(new THREE.BoxGeometry(3,6,.4),MAT(0x6b3d20),-14,3,-4.8,home);[-19,-9].forEach(x=>mesh(new THREE.BoxGeometry(3,3,.3),MAT(0xffd66e,.3,0xffaa22),x,5,-4.8,home));mesh(new THREE.BoxGeometry(2,7,2),MAT(0x8d8d8d),-20,11,-15,home);
  // path
- const path=mesh(new THREE.BoxGeometry(7,.12,42),MAT(0xcbb27a),0,.06,8,home);path.castShadow=false;
+ const path=mesh(new THREE.BoxGeometry(5,.12,42),MAT(0xbfae86),0,.06,8,home);path.castShadow=false;
  // pen fence rectangle x 8..34 z -24..8
  const post=MAT(0x8b5e34);for(let x=8;x<=34;x+=4.3){[-24,8].forEach(z=>mesh(new THREE.BoxGeometry(.55,3,.55),post,x,1.5,z,home))}for(let z=-24;z<=8;z+=4.3){[8,34].forEach(x=>mesh(new THREE.BoxGeometry(.55,3,.55),post,x,1.5,z,home))}
  [[21,-24,27,.35],[21,8,27,.35]].forEach(a=>{mesh(new THREE.BoxGeometry(a[2],.35,a[3]),post,a[0],2.4,a[1],home);mesh(new THREE.BoxGeometry(a[2],.35,a[3]),post,a[0],1.2,a[1],home)});
- [[8,-8],[34,-8]].forEach(a=>{mesh(new THREE.BoxGeometry(.35,.35,32),post,a[0],2.4,a[1],home);mesh(new THREE.BoxGeometry(.35,.35,32),post,a[0],1.2,a[1],home)});
+ [[8,-16,16],[8,5,6],[34,-8,32]].forEach(a=>{mesh(new THREE.BoxGeometry(.35,.35,a[2]),post,a[0],2.4,a[1],home);mesh(new THREE.BoxGeometry(.35,.35,a[2]),post,a[0],1.2,a[1],home)});mesh(new THREE.BoxGeometry(.4,3.4,.4),post,8,1.7,-8,home);mesh(new THREE.BoxGeometry(.4,3.4,.4),post,8,1.7,2,home);
  mesh(new THREE.CylinderGeometry(2.2,2.2,1.4,10),MAT(0xe8c95a),30,.7,3,home).rotation.z=Math.PI/2;mesh(new THREE.BoxGeometry(5,1,2),MAT(0x5da9c9),30,.5,-18,home);
  // trader stall
- const tr=new THREE.Group();tr.position.set(-24,0,16);home.add(tr);mesh(new THREE.BoxGeometry(10,1,5),MAT(0x8b5e34),0,2,0,tr);[[-4.5,-2],[4.5,-2],[-4.5,2],[4.5,2]].forEach(p=>mesh(new THREE.CylinderGeometry(.25,.25,6,6),MAT(0x6b3d20),p[0],3,p[1],tr));const can=mesh(new THREE.BoxGeometry(12,.5,7),MAT(0xd94f4f),0,6.2,0,tr);can.rotation.z=.06;for(let i=-2;i<=2;i++)mesh(new THREE.BoxGeometry(1.2,.55,7.1),MAT(0xfff2d8),i*2.4,6.22,0,tr).rotation.z=.06;mesh(new THREE.SphereGeometry(1,10,8),MAT(0xf2b98a),0,3.8,-1,tr);mesh(new THREE.CylinderGeometry(.8,1.1,2.2,8),MAT(0x3868a8),0,2.2,-1,tr);mesh(new THREE.ConeGeometry(1.3,1,8),MAT(0xffd66e),0,5,-1,tr);
+ const tr=new THREE.Group();tr.position.set(-19,0,27);tr.rotation.y=.35;home.add(tr);mesh(new THREE.BoxGeometry(10,1,5),MAT(0x8b5e34),0,2,0,tr);[[-4.5,-2],[4.5,-2],[-4.5,2],[4.5,2]].forEach(p=>mesh(new THREE.CylinderGeometry(.25,.25,6,6),MAT(0x6b3d20),p[0],3,p[1],tr));const can=mesh(new THREE.BoxGeometry(12,.5,7),MAT(0xd94f4f),0,6.2,0,tr);can.rotation.z=.06;for(let i=-2;i<=2;i++)mesh(new THREE.BoxGeometry(1.2,.55,7.1),MAT(0xfff2d8),i*2.4,6.22,0,tr).rotation.z=.06;mesh(new THREE.SphereGeometry(1,10,8),MAT(0xf2b98a),0,3.8,-1,tr);mesh(new THREE.CylinderGeometry(.8,1.1,2.2,8),MAT(0x3868a8),0,2.2,-1,tr);mesh(new THREE.ConeGeometry(1.3,1,8),MAT(0xffd66e),0,5,-1,tr);
 }
 const NEST_POS=[[13,-18],[19,-18],[25,-18],[16,-8],[26,-8]];
 const nestMeshes=NEST_POS.map((p,i)=>{const g=new THREE.Group();g.position.set(p[0],0,p[1]);scene.add(g);const ring=mesh(new THREE.TorusGeometry(2,.55,8,18),MAT(0x8b5e34),0,.55,0,g);ring.rotation.x=Math.PI/2;mesh(new THREE.CylinderGeometry(1.8,2.1,.5,14),MAT(0xe8d29a),0,.35,0,g);const egg=makeEgg('common',1.15);egg.position.y=1.25;egg.visible=false;g.add(egg);return{g,egg}});
@@ -84,29 +91,95 @@ function makeEgg(rarity,s=1){const g=new THREE.Group();const e=mesh(new THREE.Sp
 // player
 const player=new THREE.Group();player.position.set(0,0,24);scene.add(player);
 {mesh(new THREE.CylinderGeometry(.55,.75,1.7,10),MAT(0x3868a8),0,1.55,0,player);mesh(new THREE.SphereGeometry(.55,14,10),MAT(0xf2b98a),0,2.85,0,player);mesh(new THREE.ConeGeometry(.75,.8,10),MAT(0xffd66e),0,3.45,0,player);[-.35,.35].forEach(x=>mesh(new THREE.CylinderGeometry(.22,.25,1.1,7),MAT(0x3a3f5a),x,.55,0,player));mesh(new THREE.BoxGeometry(.9,1.1,.45),MAT(0x8b5e34),0,1.8,-.65,player)}
-function makeAnimal(a){const g=new THREE.Group();const c=a.color;const body=mesh(new THREE.SphereGeometry(1.15,14,10),MAT(c,.75),0,1.55,0,g);body.scale.set(1,0.82,1.55);mesh(new THREE.SphereGeometry(.72,12,9),MAT(c,.75),0,2.15,1.65,g);mesh(new THREE.ConeGeometry(.32,.9,7),MAT(0xffffff),0,2.0,2.35,g).rotation.x=Math.PI/2;[[-.65,.85],[.65,.85],[-.65,-.85],[.65,-.85]].forEach(p=>mesh(new THREE.CylinderGeometry(.22,.26,1.35,7),MAT(c),p[0],.68,p[1],g));const tail=mesh(new THREE.CylinderGeometry(.13,.2,1.5,6),MAT(c),0,1.9,-1.8,g);tail.rotation.x=.8;
- if(a.ability==='fly'){[-1,1].forEach(s=>{const w=mesh(new THREE.BoxGeometry(3.6,.12,1.5),MAT(c,.6),s*2.2,2.25,-.1,g);w.rotation.z=s*.28;w.name='wing'+s})}
- if(a.name.includes('Unicorn')){const h=mesh(new THREE.ConeGeometry(.18,1.5,7),MAT(0xffd66e,.25,0xffaa22),0,3.1,1.9,g);h.rotation.x=.5}
- if(a.name.includes('Dragon')||a.name.includes('Drake')){[-.4,.4].forEach(x=>mesh(new THREE.ConeGeometry(.16,1,6),MAT(0xffd66e),x,2.95,1.45,g));for(let i=0;i<5;i++)mesh(new THREE.ConeGeometry(.22,.7,5),MAT(0xffd66e,.4,0xff8800),0,2.45,1-i*.65,g)}
- if(a.rarity==='legendary'){const ring=mesh(new THREE.TorusGeometry(1.7,.07,6,28),MAT(0xffc83d,.25,0xffaa00),0,2.6,0,g);ring.rotation.x=Math.PI/2}
- g.scale.setScalar(a.rarity==='legendary'?1.35:a.rarity==='epic'?1.18:1);scene.add(g);return g}
+function makeAnimal(a){const g=new THREE.Group();const name=a.name;const legs=[],wings=[],segs=[];
+ const dark=new THREE.Color(a.color).multiplyScalar(.62).getHex(),light=new THREE.Color(a.color).lerp(new THREE.Color(0xffffff),.45).getHex();
+ const M=(c,r=.72,e=0)=>MAT(c,r,e);
+ const sph=(r,c,x,y,z,sx=1,sy=1,sz=1,parent=g,e=0)=>{const m=mesh(new THREE.SphereGeometry(r,18,13),M(c,.68,e),x,y,z,parent);m.scale.set(sx,sy,sz);return m};
+ const cone=(r,h,c,x,y,z,parent=g,e=0)=>mesh(new THREE.ConeGeometry(r,h,10),M(c,.65,e),x,y,z,parent);
+ const cyl=(r1,r2,h,c,x,y,z,parent=g)=>mesh(new THREE.CylinderGeometry(r1,r2,h,10),M(c,.75),x,y,z,parent);
+ const eye=(x,y,z,s=.11)=>{sph(s,0x14100e,x,y,z,1,1,1,g);sph(s*.38,0xffffff,x+s*.35,y+s*.4,z+s*.75)};
+ function leg(x,z,c=a.color,len=1.35,hoof=0x3a2c22){const hip=new THREE.Group();hip.position.set(x,1.45,z);g.add(hip);const up=cyl(.24,.17,len*.58,c,0,-len*.28,0,hip);sph(.25,c,0,-len*.55,0,1,1,1,hip);const low=cyl(.15,.12,len*.5,c,0,-len*.78,.03,hip);const foot=sph(.19,hoof,0,-len+.05,.1,1,.55,1.35,hip);legs.push(hip);return hip}
+ function wing(side,c,glow=0,feather=0xffffff){const w=new THREE.Group();w.position.set(side*.75,2.35,.15);g.add(w);
+  for(let i=0;i<6;i++){const f=sph(.5,i%2?c:feather,side*(.5+i*.42),.18-i*.09,-.1-i*.17,1.65,.15,.58,w,glow);f.rotation.z=side*(.32-i*.06);f.rotation.y=side*-.18}
+  const arm=cyl(.13,.09,2.6,c,side*1.25,.28,0,w);arm.rotation.z=side*Math.PI/2.25;wings.push({w,side});return w}
+ function particles(color,n=42,rad=2.3){const pos=new Float32Array(n*3);for(let i=0;i<n;i++){const t=i/n*6.28;pos[i*3]=Math.cos(t)*rad*rand(.55,1.05);pos[i*3+1]=rand(.6,3.8);pos[i*3+2]=Math.sin(t)*rad*rand(.55,1.05)}
+  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  const pts=new THREE.Points(geo,new THREE.PointsMaterial({color,size:.17,transparent:true,opacity:.95,depthWrite:false,blending:THREE.AdditiveBlending}));g.add(pts);g.userData.particles=pts;return pts}
+ function quadruped(opt={}){const body=sph(1.12,a.color,0,1.72,0,.96,.86,1.52);sph(.92,light,0,1.5,.15,.82,.68,1.25); // chest/belly
+  const neck=cyl(.42,.58,1.15,a.color,0,2.25,1.35);neck.rotation.x=.72;
+  const head=new THREE.Group();head.position.set(0,2.72,1.95);g.add(head);g.userData.head=head;
+  sph(.58,a.color,0,0,0,.88,.92,1.05,head);const muzzle=sph(.36,opt.muzzle||light,0,-.14,.52,.78,.66,1.25,head);sph(.13,0x2a1c22,0,-.05,1.02,1,.75,.7,head);
+  eye(-.34,.18,.42);eye(.34,.18,.42);
+  if(opt.ears!=='none'){[-1,1].forEach(s=>{const e=cone(opt.earR||.17,opt.earH||.55,opt.earC||a.color,s*.34,.58,-.08,head);e.rotation.z=s*-.28;cone(.08,.3,0xffb6c9,s*.34,.55,.03,head).rotation.z=s*-.28})}
+  [[-.62,.82],[.62,.82],[-.62,-.88],[.62,-.88]].forEach(p=>leg(p[0],p[1],a.color,opt.legLen||1.45,opt.hoof));
+  const tail=new THREE.Group();tail.position.set(0,2.05,-1.62);g.add(tail);g.userData.tail=tail;
+  for(let i=0;i<(opt.tailSegs||4);i++)sph(.24-i*.025,opt.tailC||dark,0,-i*.34,-i*.22,1,1.25,1,tail);
+  if(opt.mane){for(let i=0;i<7;i++){const m=cone(.24,.85,opt.mane,0,3.05-i*.22,1.72-i*.24);m.rotation.x=.75}}
+  return head}
+ const isSerpent=name.includes('Serpent')||name.includes('Leviathan');
+ if(isSerpent){let prev=null;for(let i=0;i<13;i++){const r=.72*(1-i*.045);const seg=sph(r,i%2?light:a.color,0,.78,-i*.78,1,.82,1.25);segs.push(seg);
+   const fin=cone(.3,.75,a.rarity==='legendary'?0x55e6ff:0x9ff5dd,0,1.35,-i*.78,g,a.rarity==='legendary'?0x2288ff:0);fin.scale.z=.35}
+  const head=new THREE.Group();head.position.set(0,1.05,1.05);g.add(head);g.userData.head=head;sph(.62,a.color,0,0,0,.92,.8,1.25,head);sph(.34,light,0,-.16,.62,.8,.55,1.3,head);
+  eye(-.36,.24,.42,.13);eye(.36,.24,.42,.13);[-1,1].forEach(s=>{const horn=cone(.11,.85,0xffd66e,s*.32,.55,-.25,head,a.rarity==='legendary'?0xffaa00:0);horn.rotation.x=-.65});
+  const tongue=cyl(.035,.035,.75,0xff4d6d,0,-.18,1.25,head);tongue.rotation.x=Math.PI/2.2;
+  if(name.includes('Leviathan')){wing(-1,0x2456c8,0x55e6ff,0x9fdcff);wing(1,0x2456c8,0x55e6ff,0x9fdcff)}
+ }else if(name.includes('Raptor')||name.includes('Phoenix')){const fire=name.includes('Phoenix');const body=sph(1,a.color,0,1.85,0,.9,.95,1.45);sph(.78,fire?0xffd66e:light,0,1.65,.28,.75,.8,1.1);
+  const head=new THREE.Group();head.position.set(0,2.85,1.55);g.add(head);g.userData.head=head;sph(.52,a.color,0,0,0,.9,.95,1,head);
+  const beak=cone(.24,.95,fire?0xffd66e:0x3a2c22,0,-.08,.72,head,fire?0xff8800:0);beak.rotation.x=Math.PI/2.15;eye(-.32,.18,.38,.12);eye(.32,.18,.38,.12);
+  for(let i=0;i<5;i++){const cr=cone(.13,.75-i*.07,fire?0xff5a26:dark,(i-2)*.13,.58,-.12,head,fire?0xff4400:0);cr.rotation.x=-.45}
+  wing(-1,a.color,fire?0xff6600:0,fire?0xffc83d:light);wing(1,a.color,fire?0xff6600:0,fire?0xffc83d:light);
+  [[-.45,.35],[.45,.35]].forEach(p=>leg(p[0],p[1],0xd9a441,1.5,0x3a2c22));
+  const tail=new THREE.Group();tail.position.set(0,1.9,-1.45);g.add(tail);g.userData.tail=tail;
+  for(let i=-2;i<=2;i++){const f=sph(.3,fire?(i%2?0xff7a2f:0xffc83d):dark,i*.28,-.25-Math.abs(i)*.08,-.85,.55,.18,2.5,tail,fire?0xff5500:0);f.rotation.y=i*.16}
+ }else{const head=quadruped({mane:(name.includes('Pony')||name.includes('Unicorn')||name.includes('Pegasus'))?(name.includes('Star')?0xa86bff:name.includes('Pegasus')?0xffd6f2:0x5a3825):null,
+   tailC:name.includes('Fox')?0xffffff:undefined,earH:name.includes('Fox')||name.includes('Wolf')?.72:.55,legLen:name.includes('Bear')?1.25:1.45});
+  if(name.includes('Fox')||name.includes('Wolf')){sph(.42,0xffffff,0,-.28,.42,.9,.6,1,head)}
+  if(name.includes('Otter')){sph(.2,0x2a1c22,0,.02,.98,1,.8,.7,head);[-1,1].forEach(s=>{for(let i=0;i<3;i++){const w=cyl(.018,.018,.65,0xffffff,s*.42,-.12+i*.09,.82,head);w.rotation.z=s*Math.PI/2.15}})}
+  if(name.includes('Deer')||name.includes('Stag')){[-1,1].forEach(s=>{const main=cyl(.07,.1,1.25,name.includes('Crystal')?0x9feaff:0x8b6a45,s*.42,1.0,-.15,head);main.rotation.z=s*-.55;
+    for(let i=0;i<3;i++){const br=cyl(.04,.06,.62,name.includes('Crystal')?0x9feaff:0x8b6a45,s*(.62+i*.2),1.12+i*.3,-.18,head);br.rotation.z=s*-1.05}})}
+  if(name.includes('Bear')){sph(.72,a.color,0,1.95,.75,1.05,.95,1);sph(.4,0xf2e2cc,0,-.3,.45,.95,.7,1,head)}
+  if(name.includes('Unicorn')||name.includes('Pegasus')){const glow=name.includes('Star')?0xa86bff:0xffc83d;
+   if(!name.includes('Pegasus')){const horn=cone(.16,1.65,0xffd66e,0,.82,.38,head,glow);horn.rotation.x=.48;const ring=mesh(new THREE.TorusGeometry(.34,.045,8,24),M(glow,.25,glow),0,.72,.48,head);ring.rotation.x=1.1}
+   // flowing pastel mane + tail ribbons
+   [0xff9ed2,0x9feaff,0xc9a6ff].forEach((c,i)=>{for(let j=0;j<5;j++)sph(.2,c,(i-1)*.18,2.95-j*.3,1.55-j*.28,1,1.4,1,g,glow*.0||c)})}
+  if(name.includes('Pegasus')||name.includes('Griffin')||name.includes('Drake')||name.includes('Dragon')){const glow=name.includes('Dragon')?0xa86bff:name.includes('Pegasus')?0xffc83d:0;
+   wing(-1,a.color,glow,name.includes('Pegasus')?0xffffff:light);wing(1,a.color,glow,name.includes('Pegasus')?0xfff0fa:light)}
+  if(name.includes('Griffin')){const beak=cone(.24,.9,0xffc83d,0,-.05,.85,head);beak.rotation.x=Math.PI/2.1}
+  if(name.includes('Dragon')||name.includes('Drake')){[-1,1].forEach(s=>{const horn=cone(.15,1.05,0xffd66e,s*.36,.62,-.28,head,0xff8800);horn.rotation.x=-.7});
+   for(let i=0;i<7;i++){const sp=cone(.2,.72,0xffd66e,0,2.62-i*.1,1.25-i*.48,g,0xff8800);sp.rotation.x=-.35}
+   sph(.34,0xff7a2f,0,-.32,.72,.8,.5,1,head,0xff4400)}
+ }
+ if(a.rarity==='epic')particles(name.includes('Pegasus')?0xffe9a8:0xc9a6ff,30,2.1);
+ if(a.rarity==='legendary'){particles(name.includes('Phoenix')?0xffa63d:0xffd66e,58,2.7);
+  const ring=mesh(new THREE.TorusGeometry(1.95,.06,8,40),M(0xffc83d,.2,0xffaa00),0,2.75,0,g);ring.rotation.x=Math.PI/2;g.userData.ring=ring;
+  const halo=mesh(new THREE.TorusGeometry(.72,.045,8,32),M(0xfff2b0,.2,0xffcc33),0,3.85,1.55,g);halo.rotation.x=Math.PI/2.3}
+ g.userData.legs=legs;g.userData.wings=wings;g.userData.segs=segs;
+ g.scale.setScalar(a.rarity==='legendary'?1.32:a.rarity==='epic'?1.16:1);scene.add(g);return g}
 let animalObjs=[];
-function rebuildAnimals(){animalObjs.forEach(o=>scene.remove(o.g));animalObjs=S.animals.map((a,i)=>{const g=makeAnimal(a);g.position.set(13+(i%5)*4.5,0,-2+Math.floor(i/5)*5);return{a,g,phase:rand(0,9)}})}
+function rebuildAnimals(){animalObjs.forEach(o=>scene.remove(o.g));animalObjs=S.animals.map((a,i)=>{const g=makeAnimal(a);g.position.set(12+(i%4)*6,0,-3+Math.floor(i/4)*6);return{a,g,phase:rand(0,9)}})}
 rebuildAnimals();
 // egg spawn areas
-const spawns=[];const zones=[{r:[58,95],rar:['common','common','common','rare']},{r:[100,155],rar:['common','rare','rare','epic']},{r:[160,225],rar:['rare','epic','epic','legendary']},{r:[235,325],rar:['epic','legendary','legendary','epic']}];
-zones.forEach((z,zi)=>{for(let i=0;i<11;i++){const a=i/11*6.28+zi*.7,rr=rand(z.r[0],z.r[1]),x=Math.cos(a)*rr,zp=Math.sin(a)*rr;const nest=mesh(new THREE.TorusGeometry(2.2,.5,7,16),MAT(0x6b4a2f),x,height(x,zp)+.4,zp);nest.rotation.x=Math.PI/2;spawns.push({x,z:zp,zone:zi,rarities:z.rar,egg:null,rarity:null,timer:rand(0,8)})}});
+const spawns=[];const zones=[{r:[135,185],rar:['common','common','common','rare']},{r:[285,355],rar:['rare','rare','rare','epic']},{r:[430,510],rar:['epic','epic','epic','legendary']},{r:[560,640],rar:['legendary','legendary','epic','legendary']}];
+const RETURN_TIME={common:38,rare:32,epic:29,legendary:26}; // seconds to bring egg home; required avg speed = distance/time
+let eggTimers=[]; // {rarity,remain,total,dist,sp}
+zones.forEach((z,zi)=>{for(let i=0;i<12;i++){const a=i/12*6.28+zi*.7,rr=rand(z.r[0],z.r[1]),x=Math.cos(a)*rr,zp=Math.sin(a)*rr;const nest=mesh(new THREE.TorusGeometry(2.2,.5,7,16),MAT(0x6b4a2f),x,height(x,zp)+.4,zp);nest.rotation.x=Math.PI/2;spawns.push({x,z:zp,zone:zi,rarities:z.rar,egg:null,rarity:null,timer:rand(0,8)})}});
 function spawnEgg(sp){sp.rarity=sp.rarities[Math.floor(Math.random()*sp.rarities.length)];sp.egg=makeEgg(sp.rarity,sp.rarity==='legendary'?1.25:1);sp.egg.position.set(sp.x,height(sp.x,sp.z)+1.15,sp.z);scene.add(sp.egg)}
 spawns.forEach(spawnEgg);
 // input
-const keys={};let playing=false,camYaw=0,camYawT=0,camPitch=.42,camPitchT=.42,drag=false,lx=0,ly=0,joy={x:0,y:0},mounted=null,flyY=0,stamina=100,dayT=.32,questMsg='';
-addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyE')interact();if(e.code==='KeyR')toggleRide();if(e.code==='KeyQ')ping();if(e.code==='KeyC')openCollection()});
+const keys={};let playing=false,camYaw=0,camYawT=0,camPitch=.42,camPitchT=.42,drag=false,dragBtn=-1,lx=0,ly=0,joy={x:0,y:0},mounted=null,flyY=0,vy=0,jumpY=0,grounded=true,stamina=100,dayT=.32,questMsg='';const camLook=new THREE.Vector3(0,3,24);
+addEventListener('contextmenu',e=>e.preventDefault());
+function doJump(){if(!playing||!grounded)return;if(mounted&&mounted.a.ability==='fly')return;vy=mounted?10.5:9;grounded=false}
+addEventListener('keydown',e=>{if(e.code==='Space')e.preventDefault();if(!e.repeat&&e.code==='Space')doJump();keys[e.code]=true;if(e.code==='KeyE')interact();if(e.code==='KeyR')toggleRide();if(e.code==='KeyQ')ping();if(e.code==='KeyC')openCollection()});
 addEventListener('keyup',e=>keys[e.code]=false);addEventListener('blur',()=>Object.keys(keys).forEach(k=>keys[k]=false));
-renderer.domElement.addEventListener('pointerdown',e=>{drag=true;lx=e.clientX;ly=e.clientY});addEventListener('pointerup',()=>drag=false);addEventListener('pointermove',e=>{if(!drag)return;camYawT-=(e.clientX-lx)*.0045;camPitchT=clamp(camPitchT+(e.clientY-ly)*.003,.16,.95);lx=e.clientX;ly=e.clientY;advanceTut(1)});
+renderer.domElement.addEventListener('contextmenu',e=>e.preventDefault());
+renderer.domElement.addEventListener('pointerdown',e=>{if(e.button!==0&&e.button!==2&&e.pointerType==='mouse')return;drag=true;dragBtn=e.button;lx=e.clientX;ly=e.clientY;try{renderer.domElement.setPointerCapture(e.pointerId)}catch(_){}});
+addEventListener('pointerup',()=>{drag=false;dragBtn=-1});addEventListener('pointercancel',()=>{drag=false;dragBtn=-1});
+addEventListener('pointermove',e=>{if(!drag)return;camYawT-=(e.clientX-lx)*.0042;camPitchT=clamp(camPitchT-(e.clientY-ly)*.0032,-.52,1.12);lx=e.clientX;ly=e.clientY;advanceTut(1)});
+addEventListener('wheel',e=>{camDistT=clamp(camDistT+Math.sign(e.deltaY)*1.6,9,26)},{passive:true});let camDistT=15,camDistCur=15;
 const joyEl=$('joy');joyEl.addEventListener('pointermove',e=>{if(e.buttons){const r=joyEl.getBoundingClientRect();joy.x=clamp((e.clientX-r.left-59)/42,-1,1);joy.y=clamp((e.clientY-r.top-59)/42,-1,1);$('stick').style.transform=`translate(${joy.x*34}px,${joy.y*34}px)`}});joyEl.addEventListener('pointerup',()=>{joy={x:0,y:0};$('stick').style.transform=''});
-$('btnE').onclick=interact;$('btnR').onclick=toggleRide;$('btnQ').onclick=ping;
+$('btnE').onclick=interact;$('btnR').onclick=toggleRide;$('btnQ').onclick=ping;$('btnJump').onclick=()=>{doJump();keys.Space=true;setTimeout(()=>keys.Space=false,450)};
 function toast(t,ms=2600){$('toast').innerHTML=t;$('toast').style.opacity=1;setTimeout(()=>$('toast').style.opacity=0,ms)}
-const TUT=['🥚 <b>Step 1:</b> Move with WASD. A = left, D = right.','🎥 <b>Step 2:</b> Drag to move the stable camera.','📡 <b>Step 3:</b> Follow radar dots to a glowing egg nest. Press Q to ping.','🥚 <b>Step 4:</b> Press E near an egg to pick it up.','🏠 <b>Step 5:</b> Bring eggs home. Press E at the 5 nests to place one.','🐣 <b>Step 6:</b> Wait for hatch timer, then press E at nest to reveal.','🐴 <b>Step 7:</b> Press R near your animal to ride farther for rarer eggs!'];
+const TUT=['🥚 <b>Step 1:</b> Move with WASD. A = left, D = right.','🎥 <b>Step 2:</b> Hold Left or Right mouse + drag camera. Drag down to look up at sky.','📡 <b>Step 3:</b> Follow radar dots to a glowing egg nest. Press Q to ping.','🥚 <b>Step 4:</b> Press E to pick egg — return timer starts! Race it home.','🏠 <b>Step 5:</b> Bring eggs home. Press E at the 5 nests to place one.','🐣 <b>Step 6:</b> Wait for hatch timer, then press E at nest to reveal.','🐴 <b>Step 7:</b> R ride. Space jump / hold Space on flyer to fly. Faster mount = farther eggs in time!'];
 function showTut(){$('tut').innerHTML=S.tut<TUT.length?TUT[S.tut]+' <button onclick="skipTut()" style="padding:5px 10px;font-size:12px">Skip</button>':'🎉 Tutorial complete — hunt legendary eggs!';$('tut').style.display=S.tut<TUT.length?'block':'none'}
 window.skipTut=()=>{S.tut=99;save();showTut()};function advanceTut(n){if(S.tut===n){S.tut++;save();showTut()}}
 function carryCap(){return 3+S.up.basket*2}function carried(){return Object.values(S.eggs).reduce((a,b)=>a+b,0)}
@@ -114,11 +187,11 @@ function nearestEgg(){let best=null,bd=1e9;spawns.forEach(sp=>{if(sp.egg){const 
 function ping(){const n=nearestEgg();if(n.sp){toast(`📡 ${RAR[n.sp.rarity].icon} ${RAR[n.sp.rarity].name} egg<br><span style="font-size:.55em">${Math.round(n.d)}m away</span>`);advanceTut(2)}}
 function context(){const p=player.position;const n=nearestEgg();if(n.sp&&n.d<5)return{type:'egg',sp:n.sp,text:`E — Pick up ${RAR[n.sp.rarity].icon} ${RAR[n.sp.rarity].name} Egg`};
  for(let i=0;i<5;i++){if(Math.hypot(p.x-NEST_POS[i][0],p.z-NEST_POS[i][1])<5){const nest=S.nests[i];if(nest&&nest.ready)return{type:'hatch',i,text:'E — Hatch reveal! 🐣'};if(nest)return{type:'nestwait',i,text:`Nest ${i+1}: ${RAR[nest.rarity].name} egg • ${Math.ceil(nest.remain)}s`};return{type:'nest',i,text:carried()?`E — Place egg in Nest ${i+1} (empty)`:`Nest ${i+1} empty — bring an egg home`}}}
- if(Math.hypot(p.x+24,p.z-16)<8)return{type:'trader',text:'E — Trader shop 🪙'};
+ if(Math.hypot(p.x+19,p.z-27)<9)return{type:'trader',text:'E — Trader shop 🪙'};
  const a=animalObjs.find(o=>Math.hypot(o.g.position.x-p.x,o.g.position.z-p.z)<6);if(a&&!mounted)return{type:'animal',a,text:`R — Ride ${a.a.icon} ${a.a.name} (speed ${a.a.speed})`};
  if(mounted)return{type:'mounted',text:`R — Dismount ${mounted.a.name}`};return null}
 function interact(){if(!playing)return;const c=context();if(!c)return;
- if(c.type==='egg'){if(carried()>=carryCap()){toast('🎒 Egg basket full! Bring eggs home.');return}S.eggs[c.sp.rarity]++;S.collected++;scene.remove(c.sp.egg);c.sp.egg=null;c.sp.timer=rand(45,110);toast(`${RAR[c.sp.rarity].icon} ${RAR[c.sp.rarity].name} egg collected!<br><span style="font-size:.55em">Regrows here later • Basket ${carried()}/${carryCap()}</span>`);advanceTut(3);checkQuest()}
+ if(c.type==='egg'){if(carried()>=carryCap()){toast('🎒 Egg basket full! Bring eggs home.');return}const distHome=Math.hypot(c.sp.x,c.sp.z);const total=RETURN_TIME[c.sp.rarity];eggTimers.push({rarity:c.sp.rarity,remain:total,total,dist:distHome,sp:c.sp});S.eggs[c.sp.rarity]++;S.collected++;scene.remove(c.sp.egg);c.sp.egg=null;c.sp.timer=rand(45,110);toast(`⏱️ ${RAR[c.sp.rarity].icon} ${RAR[c.sp.rarity].name} egg! Bring home in ${total}s<br><span style="font-size:.55em">${Math.round(distHome)}m • need avg speed ${(distHome/total).toFixed(1)} • Basket ${carried()}/${carryCap()}</span>`,3400);advanceTut(3);checkQuest()}
  if(c.type==='nest'){openNest(c.i)} if(c.type==='hatch')hatch(c.i); if(c.type==='trader')openShop(); save();updateHUD()}
 function openNest(i){if(S.nests.every(n=>n)){toast('🪺 All 5 nests full! Wait for one to hatch.');return}let rows=Object.keys(RAR).map(r=>`<div class=row><span>${RAR[r].icon} ${RAR[r].name} egg × ${S.eggs[r]}<br><small>Hatch ${RAR[r].time}s • random ${RAR[r].name} animal</small></span><button ${S.eggs[r]?'':'disabled style=opacity:.35'} onclick="placeEgg(${i},'${r}')">Place</button></div>`).join('');showModal(`<h2>🪺 Nest ${i+1} of 5</h2><p>Only 5 nests total. A nest stays occupied until its egg hatches.</p>${rows}<button onclick="closeModal()">Close</button>`)}
 window.placeEgg=(i,r)=>{if(S.nests[i]||!S.eggs[r])return;S.eggs[r]--;S.nests[i]={rarity:r,remain:RAR[r].time,ready:false};closeModal();toast(`🪺 ${RAR[r].name} egg placed in Nest ${i+1}`);advanceTut(4);save();syncNests();updateHUD()};
@@ -126,7 +199,7 @@ function hatch(i){const nest=S.nests[i];if(!nest||!nest.ready)return;const pool=
 function syncNests(){nestMeshes.forEach((n,i)=>{const nest=S.nests[i];n.egg.visible=!!nest;if(nest){n.g.remove(n.egg);n.egg=makeEgg(nest.rarity,1.15);n.egg.position.y=1.25;n.g.add(n.egg)}})}
 function toggleRide(){if(mounted){mounted=null;flyY=0;toast('Dismounted');return}const c=context();if(c&&c.type==='animal'){mounted=c.a;toast(`${mounted.a.icon} Riding ${mounted.a.name} • Speed ${mounted.a.speed}`);advanceTut(6)}else toast('Go near a hatched animal in your pen, then R')}
 function showModal(html){$('modalCard').innerHTML=html;$('modal').style.display='grid'}window.closeModal=()=>$('modal').style.display='none';
-function openShop(){const items=[['radar','📡 Radar Upgrade','See eggs farther + clearer pings',120],['basket','🎒 Bigger Egg Basket','+2 egg carry',100],['boots','🥾 Trail Boots','+25% walking speed',90],['saddle','🐴 Swift Saddle','+15% mount speed, counts for gates',140],['home','🏠 Cozy Home','Nests hatch 25% faster + lanterns',160]];
+function openShop(){const items=[['radar','📡 Radar Upgrade','See eggs farther + clearer pings',120],['basket','🎒 Bigger Egg Basket','+2 egg carry',100],['boots','🥾 Trail Boots','+25% walking speed',90],['saddle','🐴 Swift Saddle','+15% mount speed — beat egg timers',140],['home','🏠 Cozy Home','Nests hatch 25% faster + lanterns',160]];
  showModal(`<h2>🪙 Trader</h2><p>Coins: <b>${S.coins}</b> • Eggs sell for coins, upgrades help reach legendary lands.</p>`+items.map(it=>`<div class=row><span><b>${it[1]}</b> Lv${S.up[it[0]]}<br><small>${it[2]}</small></span><button onclick="buy('${it[0]}',${it[3]})">🪙 ${it[3]}</button></div>`).join('')+Object.keys(RAR).map(r=>`<div class=row><span>Sell ${RAR[r].icon} ${RAR[r].name} egg ×${S.eggs[r]}</span><button onclick="sellEgg('${r}')">Sell</button></div>`).join('')+`<button onclick="closeModal()">Close</button>`)}
 window.buy=(k,cost)=>{if(S.coins<cost){toast('Not enough coins');return}S.coins-=cost;S.up[k]++;save();openShop();updateHUD();toast('Upgrade bought!')};
 window.sellEgg=r=>{if(!S.eggs[r])return;S.eggs[r]--;S.coins+={common:15,rare:40,epic:100,legendary:250}[r];save();openShop();updateHUD()};
@@ -137,40 +210,75 @@ function updateHUD(){const n=nearestEgg();$('stats').innerHTML=`🪙 <b>${S.coin
  $('quest').innerHTML=S.quest<QUESTS.length?`🎯 <b>Quest ${S.quest+1}/${QUESTS.length}</b><br>${QUESTS[S.quest][0]}<br><small>Reward 🪙${QUESTS[S.quest][2]} • C collection</small>`:'🏆 All quests complete — legendary hunt!';
  $('radarText').innerHTML=n.sp?`📡 Nearest ${RAR[n.sp.rarity].icon} ${Math.round(n.d)}m`:'📡 No eggs';}
 function drawRadar(){const c=$('radar').getContext('2d');c.clearRect(0,0,300,300);c.fillStyle='#10251f';c.beginPath();c.arc(150,150,148,0,7);c.fill();c.strokeStyle='#7dffc455';[45,90,135].forEach(r=>{c.beginPath();c.arc(150,150,r,0,7);c.stroke()});const range=130+S.up.radar*70;const plot=(x,z,col,s=5)=>{let dx=(x-player.position.x)/range*140,dz=(z-player.position.z)/range*140;const d=Math.hypot(dx,dz);if(d>140){dx*=140/d;dz*=140/d}c.fillStyle=col;c.beginPath();c.arc(150+dx,150+dz,s,0,7);c.fill()};plot(0,0,'#ffd66e',7);spawns.forEach(sp=>{if(sp.egg)plot(sp.x,sp.z,RAR[sp.rarity].css,sp.rarity==='legendary'?7:5)});c.fillStyle='#fff';c.beginPath();c.moveTo(150,138);c.lineTo(158,158);c.lineTo(142,158);c.fill()}
+const COLLIDERS=[{x1:-23,x2:-5,z1:-19,z2:-5}, // house
+{x1:-24.5,x2:-13.5,z1:24,z2:30}, // trader stall (moved clear of walls)
+{x1:7.6,x2:34.4,z1:-24.4,z2:-23.6},{x1:7.6,x2:34.4,z1:7.6,z2:8.4}, // pen north/south
+{x1:33.6,x2:34.4,z1:-24,z2:8},{x1:7.6,x2:8.4,z1:-24,z2:-8},{x1:7.6,x2:8.4,z1:2,z2:8}]; // pen east + west with gate gap z -8..2
+function collide(px,pz){const r=.85;for(const b of COLLIDERS){const cx=clamp(px,b.x1,b.x2),cz=clamp(pz,b.z1,b.z2);let dx=px-cx,dz=pz-cz;const d2=dx*dx+dz*dz;
+ if(d2<r*r){if(d2<1e-6){const left=Math.abs(px-b.x1),right=Math.abs(b.x2-px),top=Math.abs(pz-b.z1),bot=Math.abs(b.z2-pz);const m=Math.min(left,right,top,bot);
+   if(m===left)px=b.x1-r;else if(m===right)px=b.x2+r;else if(m===top)pz=b.z1-r;else pz=b.z2+r}
+  else{const d=Math.sqrt(d2);px=cx+dx/d*r;pz=cz+dz/d*r}}}return[px,pz]}
+function animateAnimal(o,t,moveSpeed){const u=o.g.userData,run=clamp(moveSpeed/18,0,1.6),f=4+moveSpeed*.45;
+ (u.legs||[]).forEach((l,i)=>l.rotation.x=Math.sin(t*f+(i%2?Math.PI:0)+(i>1?.35:0))*(.18+run*.55));
+ (u.wings||[]).forEach(w=>w.w.rotation.z=w.side*(.12+Math.sin(t*(moveSpeed>2?11:3.2)+o.phase)*(.18+run*.5)));
+ (u.segs||[]).forEach((sg,i)=>{sg.position.x=Math.sin(t*5-i*.65+o.phase)*.34*(0.5+run);sg.position.y=.78+Math.sin(t*5-i*.65)*.07});
+ if(u.tail)u.tail.rotation.y=Math.sin(t*3.4+o.phase)*.45;
+ if(u.head)u.head.rotation.y=Math.sin(t*1.3+o.phase)*.14;
+ if(u.particles){u.particles.rotation.y=t*1.4;o.g.position.y+=Math.sin(t*2.6+o.phase)*.003}
+ if(u.ring)u.ring.rotation.z=t*1.8}
 let last=performance.now(),eventT=90;
-function animate(now){requestAnimationFrame(animate);const dt=Math.min(.05,(now-last)/1000);last=now;const t=now/1000;
+function animate(now){requestAnimationFrame(animate);const dtReal=Math.min(1,(now-last)/1000);const dt=Math.min(.085,dtReal);last=now;const t=now/1000;
  if(playing){dayT=(dayT+dt/240)%1;const sunA=dayT*Math.PI*2-Math.PI/2;const daylight=clamp(Math.sin(dayT*Math.PI*2)*1.4+.35,.12,1);sun.position.set(player.position.x+Math.cos(sunA)*120,Math.max(18,Math.sin(sunA)*120+35),player.position.z+45);sun.target.position.copy(player.position);sun.intensity=1.55*daylight;hemi.intensity=.25+.5*daylight;scene.fog.color.setHSL(.55,.55,.35+.45*daylight);$('clock').textContent=daylight>.65?'☀️ Day':daylight>.3?'🌇 Evening':'🌙 Night — eggs glow brighter';
   // movement correct camera-relative: D right, A left
   let ix=(keys.KeyD?1:0)-(keys.KeyA?1:0)+joy.x, iz=(keys.KeyW?1:0)-(keys.KeyS?1:0)-joy.y;const len=Math.hypot(ix,iz);if(len>1){ix/=len;iz/=len}
-  camYaw+=(camYawT-camYaw)*(1-Math.exp(-10*dt));camPitch+=(camPitchT-camPitch)*(1-Math.exp(-10*dt));
+  camYaw+=(camYawT-camYaw)*(1-Math.exp(-16*dt));camPitch+=(camPitchT-camPitch)*(1-Math.exp(-16*dt));
   const f={x:-Math.sin(camYaw),z:-Math.cos(camYaw)},r={x:Math.cos(camYaw),z:-Math.sin(camYaw)};
   const sprint=(keys.ShiftLeft||keys.ShiftRight)&&stamina>1&&len>.1;stamina=clamp(stamina+(sprint?-24*dt:15*dt),0,100);
-  let speed=mounted?mounted.a.speed*(1+S.up.saddle*.15):8*(1+S.up.boots*.25);if(sprint)speed*=1.45;
+  let speed=mounted?mounted.a.speed*(1+S.up.saddle*.15):8*(1+S.up.boots*.25);if(sprint)speed*=mounted?1.15:1.45;
   const inLake=Math.hypot(player.position.x-145,player.position.z-125)<55;if(inLake&&(!mounted||mounted.a.ability!=='swim'))speed*=.45;
   const vx=(f.x*iz+r.x*ix)*speed,vz=(f.z*iz+r.z*ix)*speed;let nx=player.position.x+vx*dt,nz=player.position.z+vz*dt;const rr=Math.hypot(nx,nz);
-  const gate=rr>235?30:rr>160?22:rr>100?16:0;const effSpeed=mounted?mounted.a.speed*(1+S.up.saddle*.15):8;
-  if(gate&&effSpeed<gate&&rr>Math.hypot(player.position.x,player.position.z)){toast(`🌬️ Wind wall! Need mount speed ${gate}+<br><span style="font-size:.55em">Hatch a faster animal from farther eggs</span>`,1800);nx=player.position.x;nz=player.position.z}
-  if(rr>345){nx*=345/rr;nz*=345/rr}
+  if(rr>680){nx*=680/rr;nz*=680/rr} // world edge only — NO invisible walls; egg timer is the gate
+  [nx,nz]=collide(nx,nz);
   player.position.x=nx;player.position.z=nz;
-  if(mounted&&mounted.a.ability==='fly'&&keys.Space)flyY=clamp(flyY+18*dt,0,42);else flyY=clamp(flyY-14*dt,0,42);
-  const ground=height(nx,nz);player.position.y=ground+flyY+(mounted?2.1:0);
+  if(mounted&&mounted.a.ability==='fly'&&keys.Space){flyY=clamp(flyY+20*dt,0,55);grounded=false}else if(mounted&&mounted.a.ability==='fly'&&flyY>0){flyY=clamp(flyY-13*dt,0,55);if(flyY===0)grounded=true}
+  if(!grounded&&!(mounted&&mounted.a.ability==='fly'&&flyY>0)){vy-=26*dt;jumpY+=vy*dt;if(jumpY<=0){jumpY=0;vy=0;grounded=true}}
+  const ground=height(nx,nz);player.position.y=ground+flyY+jumpY+(mounted?2.25:0);
   if(len>.08){player.rotation.y=Math.atan2(vx,vz);advanceTut(0)}
-  if(mounted){mounted.g.position.set(nx,ground+flyY,nz);mounted.g.rotation.y=player.rotation.y;mounted.g.children.forEach(ch=>{if(ch.name.startsWith('wing'))ch.rotation.z=(ch.name==='wing1'?1:-1)*(.28+Math.sin(t*10)*.35)})}
-  animalObjs.forEach((o,i)=>{if(o===mounted)return;o.g.position.y=height(o.g.position.x,o.g.position.z)+Math.abs(Math.sin(t*2+o.phase))*.12;o.g.rotation.y=Math.sin(t*.35+o.phase)*.8});
+  if(mounted){mounted.g.position.set(nx,ground+flyY+jumpY,nz);mounted.g.rotation.y=player.rotation.y;animateAnimal(mounted,t,len>.08?speed:0)}
+  animalObjs.forEach((o,i)=>{if(o===mounted)return;o.g.position.y=height(o.g.position.x,o.g.position.z)+Math.abs(Math.sin(t*2+o.phase))*.1;o.g.rotation.y=Math.sin(t*.35+o.phase)*.8;animateAnimal(o,t,0)});
   // eggs regen + bob
   spawns.forEach(sp=>{if(sp.egg){sp.egg.position.y=height(sp.x,sp.z)+1.15+Math.sin(t*2.4+sp.x)*.18;sp.egg.rotation.y+=dt}else{sp.timer-=dt;if(sp.timer<=0)spawnEgg(sp)}});
   // nests timers
-  let changed=false;S.nests.forEach((n,i)=>{if(n&&!n.ready){n.remain-=dt*(1+S.up.home*.25);if(n.remain<=0){n.remain=0;n.ready=true;toast(`🐣 Nest ${i+1} is hatching! Press E there.`);changed=true}nestMeshes[i].egg.rotation.z=Math.sin(t*(n.ready?14:3))*.12}});if(changed)save();
+  let changed=false;S.nests.forEach((n,i)=>{if(n&&!n.ready){n.remain-=dtReal*(1+S.up.home*.25);if(n.remain<=0){n.remain=0;n.ready=true;toast(`🐣 Nest ${i+1} is hatching! Press E there.`);changed=true}nestMeshes[i].egg.rotation.z=Math.sin(t*(n.ready?14:3))*.12}});if(changed)save();
   eventT-=dt;if(eventT<=0){eventT=rand(100,180);const sp=spawns[Math.floor(Math.random()*spawns.length)];if(!sp.egg){sp.rarities=['legendary'];spawnEgg(sp);sp.rarities=zones[sp.zone].rar;toast('☄️ Rare event! A legendary egg appeared — check radar!')}}
-  const c=context();$('prompt').innerHTML=c?c.text+'<small>WASD • Drag camera • E interact • R ride • Q radar</small>':'Follow radar to glowing egg nests<small>Home is 🏠 on radar • Bring eggs to 5 nests</small>';
+  // egg return timers — the real gate
+  if(eggTimers.length){const homeD=Math.hypot(player.position.x,player.position.z);
+   if(homeD<44){toast(`🏠 Egg${eggTimers.length>1?'s':''} delivered home in time! 🎉`);eggTimers=[]}
+   else{for(let i=eggTimers.length-1;i>=0;i--){const et=eggTimers[i];et.remain-=dtReal;
+     if(et.remain<=0){eggTimers.splice(i,1);if(S.eggs[et.rarity]>0)S.eggs[et.rarity]--;et.sp.timer=Math.min(et.sp.timer,12);toast(`💔 Too slow! ${RAR[et.rarity].name} egg went cold and returned to its nest.<br><span style="font-size:.55em">Need avg speed ${(et.dist/et.total).toFixed(1)} — hatch a faster mount</span>`,3800);save();updateHUD()}}}
+   const et=eggTimers.slice().sort((a,b)=>a.remain-b.remain)[0];
+   if(et){$('timer').style.display='block';$('timer').innerHTML=`⏱️ ${RAR[et.rarity].icon} ${RAR[et.rarity].name} egg — <b>${et.remain.toFixed(1)}s</b> to home (${Math.round(Math.hypot(player.position.x,player.position.z))}m)<div class=bar><i style="width:${clamp(et.remain/et.total*100,0,100)}%"></i></div>`}
+   else $('timer').style.display='none'}else $('timer').style.display='none';
+  const c=context();$('prompt').innerHTML=c?c.text+'<small>WASD • L/R-drag camera • E • R ride • Space jump/fly • Q radar</small>':'Follow radar to glowing egg nests<small>Home is 🏠 on radar • Bring eggs to 5 nests</small>';
   $('zone').textContent=biome(player.position.x,player.position.z)[0]+' • '+Math.round(Math.hypot(player.position.x,player.position.z))+'m from home';
   updateHUD();drawRadar();
  }
- const camDist=mounted?19:15;const target=new THREE.Vector3(player.position.x+Math.sin(camYaw)*Math.cos(camPitch)*camDist,player.position.y+Math.sin(camPitch)*camDist+3,player.position.z+Math.cos(camYaw)*Math.cos(camPitch)*camDist);if(!playing){camera.position.set(30,18,42);camera.lookAt(8,2,-8)}else{camera.position.lerp(target,1-Math.exp(-7*dt));camera.lookAt(player.position.x,player.position.y+2.6,player.position.z)}
+ camDistCur+=( (mounted?Math.max(camDistT,18):camDistT)-camDistCur)*(1-Math.exp(-6*dt));const camDist=camDistCur;
+ const target=new THREE.Vector3(player.position.x+Math.sin(camYaw)*Math.cos(camPitch)*camDist,player.position.y+Math.sin(camPitch)*camDist+2.4,player.position.z+Math.cos(camYaw)*Math.cos(camPitch)*camDist);
+ target.y=Math.max(target.y,height(target.x,target.z)+.7); // low AAA angle, never under terrain
+ if(!playing){camera.position.set(30,18,42);camera.lookAt(8,2,-8)}else{camera.position.lerp(target,1-Math.exp(-9*dt));
+  const lookT=new THREE.Vector3(player.position.x,player.position.y+2.5,player.position.z);camLook.lerp(lookT,1-Math.exp(-14*dt));camera.lookAt(camLook)}
  renderer.render(scene,camera)}
 requestAnimationFrame(animate);
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 $('play').onclick=()=>{playing=true;$('menu').style.display='none';camYaw=camYawT=0;camera.position.set(player.position.x,10,player.position.z+15);showTut();syncNests();updateHUD();toast('🥚 Welcome home!<br><span style="font-size:.55em">House, trader, pen + 5 nests are here</span>')};
 syncNests();updateHUD();showTut();
-window.__WB={get state(){return{playing,pos:[player.position.x,player.position.y,player.position.z],eggs:S.eggs,nests:S.nests,animals:S.animals,coins:S.coins,mounted:mounted?.a.name||null,nearest:nearestEgg().d,spawnEggs:spawns.filter(s=>s.egg).length}},setKey:(k,v)=>keys[k]=v,teleport:(x,z)=>{player.position.x=x;player.position.z=z},giveEgg:r=>{S.eggs[r]++;save();updateHUD()},placeEgg,interact,toggleRide,ping,context:()=>context()?.type,hatchNow:i=>{if(S.nests[i]){S.nests[i].remain=0;S.nests[i].ready=true}},start:()=>$('play').click(),spawns:()=>spawns.filter(s=>s.egg).map(s=>[s.x,s.z,s.rarity])};
+window.__WB={get state(){return{playing,pos:[player.position.x,player.position.y,player.position.z],eggs:S.eggs,nests:S.nests,animals:S.animals,coins:S.coins,mounted:mounted?.a.name||null,nearest:nearestEgg().d,spawnEggs:spawns.filter(s=>s.egg).length}},setKey:(k,v)=>keys[k]=v,teleport:(x,z)=>{player.position.x=x;player.position.z=z},giveEgg:r=>{S.eggs[r]++;save();updateHUD()},placeEgg,interact,toggleRide,ping,context:()=>context()?.type,hatchNow:i=>{if(S.nests[i]){S.nests[i].remain=0;S.nests[i].ready=true}},start:()=>$('play').click(),spawns:()=>spawns.filter(s=>s.egg).map(s=>[s.x,s.z,s.rarity]),
+ get eggTimers(){return eggTimers.map(e=>({rarity:e.rarity,remain:e.remain,total:e.total,dist:e.dist}))},
+ get cam(){return{yaw:camYaw,pitch:camPitch,pitchT:camPitchT,pos:camera.position.toArray(),drag,dragBtn}},
+ setCam:(y,p)=>{camYaw=camYawT=y;camPitch=camPitchT=p},jump:doJump,get jumpY(){return jumpY},get grounded(){return grounded},
+ giveAnimal:(name)=>{for(const r in SPECIES){const sp=SPECIES[r].find(x=>x[0]===name);if(sp){S.animals.push({name:sp[0],speed:sp[1],ability:sp[2],icon:sp[3],color:sp[4],rarity:r});rebuildAnimals();save();return r}}return null},
+ clearAnimals:()=>{S.animals=[];mounted=null;rebuildAnimals();save()},
+ setEggTimer:(r,remain,dist)=>{eggTimers=[{rarity:r,remain,total:RETURN_TIME[r],dist:dist||300,sp:spawns[0]}]},
+ returnTimes:RETURN_TIME,zones:zones.map(z=>z.r)};
 </script></body></html>
