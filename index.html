@@ -22,7 +22,7 @@ button{border:0;border-radius:999px;padding:12px 20px;font-weight:900;font-size:
 <div id=timer class="hud panel"></div><div id=stats class="hud panel"></div><div id=quest class="hud panel"></div>
 <div id=tut class="hud panel"></div><div id=prompt class="hud panel"></div><div id=toast class=hud></div>
 <div id=radarWrap class="hud panel"><canvas id=radar width=300 height=300></canvas><div id=radarText>📡 Radar</div></div>
-<div id=joy class=hud><div id=stick></div></div><div class="hud touchBtns"><button id=btnE>E</button><button id=btnR>Ride</button><button id=btnQ>📡</button><button id=btnJump>⬆</button></div>
+<button id=btnIndex class=hud style="left:12px;bottom:170px;padding:10px 16px;font-size:15px">📖 Index</button><div id=joy class=hud><div id=stick></div></div><div class="hud touchBtns"><button id=btnE>E</button><button id=btnR>Ride</button><button id=btnQ>📡</button><button id=btnJump>⬆</button></div>
 <div id=modal><div class="modalCard panel" id=modalCard></div></div>
 <script>/* Three.js r128 MIT embedded for reliability */
 /**
@@ -4172,6 +4172,7 @@ const RAR={common:{name:'Common',color:0xf3dfba,css:'#f3dfba',time:10,icon:'🤍
 const SPECIES={common:[['Meadow Pony',15,'land','🐴',0xb9825a],['Swift Fox',17,'land','🦊',0xe07a35],['River Otter',14,'swim','🦦',0x7a5230],['Hill Deer',18,'land','🦌',0xa97a4f]],rare:[['Storm Wolf',23,'land','🐺',0x77879b],['Canyon Raptor',25,'fly','🦅',0x9a6a3a],['Lake Serpent',22,'swim','🐍',0x2fae8f],['Frost Bear',21,'land','🐻',0xdde8ee]],epic:[['Unicorn',31,'land','🦄',0xf4f0ff],['Griffin',34,'fly','🦁',0xc99a55],['Crystal Stag',30,'land','✨',0x8fd8ff],['Ember Drake',33,'fly','🐲',0xd94f30],['Pegasus',35,'fly','🪽',0xf7fbff]],legendary:[['Ancient Dragon',44,'fly','🐉',0x7b3fd4],['Phoenix',47,'fly','🔥',0xff7a2f],['Star Unicorn',42,'land','🌟',0xffffff],['Abyss Leviathan',40,'swim','🌊',0x2456c8]]};
 let S;try{S=JSON.parse(localStorage.getItem('wildborn-eggs-v1'))}catch(e){}
 if(!S||S.v!==1)S={v:1,coins:120,eggs:{common:1,rare:0,epic:0,legendary:0},animals:[],nests:[null,null,null,null,null],up:{radar:1,boots:0,saddle:0,basket:0,home:0},quest:0,tut:0,hatched:0,collected:0};
+if(S.up.pen===undefined)S.up.pen=0;if(!S.storage)S.storage={common:0,rare:0,epic:0,legendary:0};while(S.nests.length<12)S.nests.push(null);
 const save=()=>localStorage.setItem('wildborn-eggs-v1',JSON.stringify(S));
 const scene=new THREE.Scene();scene.fog=new THREE.Fog(0xbfe3f2,180,1250);
 const camera=new THREE.PerspectiveCamera(58,innerWidth/innerHeight,.1,2200);
@@ -4186,8 +4187,11 @@ const TEXC={};function makeTex(kind){if(TEXC[kind])return TEXC[kind];const cv=do
  else if(kind==='roof'){for(let y=0;y<256;y+=32)for(let xx=-16;xx<256;xx+=32){const o=(y/32%2)*16;x.fillStyle=`rgb(${175+rnd()*55|0},${70+rnd()*35|0},${45+rnd()*25|0})`;x.beginPath();x.arc(xx+o+16,y+30,17,Math.PI,0);x.fill();x.strokeStyle='rgba(80,30,20,.5)';x.stroke()}}
  else if(kind==='stone'||kind==='path'){x.fillStyle='#9a958c';x.fillRect(0,0,256,256);for(let i=0;i<70;i++){const a=rnd()*256,b=rnd()*256,r=14+rnd()*26;x.fillStyle=`rgb(${150+rnd()*45|0},${142+rnd()*38|0},${122+rnd()*30|0})`;x.beginPath();x.ellipse(a,b,r,r*.72,rnd()*3,0,7);x.fill();x.strokeStyle='rgba(70,65,55,.55)';x.stroke()}}
  else if(kind==='leaf'){for(let i=0;i<2400;i++){x.fillStyle=`rgba(${25+rnd()*55|0},${95+rnd()*95|0},${30+rnd()*45|0},.65)`;x.beginPath();x.ellipse(rnd()*256,rnd()*256,3+rnd()*7,2+rnd()*4,rnd()*3,0,7);x.fill()}}
+ else if(kind==='fur'){x.fillStyle='#e8e2da';x.fillRect(0,0,256,256);for(let i=0;i<2600;i++){const a=rnd()*256,b=rnd()*256,l=14+rnd()*30,v=120+rnd()*135|0;x.strokeStyle=`rgba(${v},${v*.94|0},${v*.86|0},.55)`;x.lineWidth=1+rnd()*1.6;x.beginPath();x.moveTo(a,b);x.quadraticCurveTo(a+rnd()*6-3,b+l*.5,a+rnd()*10-5,b+l);x.stroke()}for(let i=0;i<26;i++){x.fillStyle=`rgba(90,70,55,${.05+rnd()*.10})`;x.beginPath();x.ellipse(rnd()*256,rnd()*256,18+rnd()*42,10+rnd()*24,rnd()*3,0,7);x.fill()}}
+ else if(kind==='scales'){x.fillStyle='#dfe8e4';x.fillRect(0,0,256,256);for(let y=0;y<10;y++)for(let xx=0;xx<9;xx++){const cx=xx*30+(y%2)*15,cy=y*27,v=165+rnd()*80|0;x.fillStyle=`rgb(${v*.92|0},${v},${v*.96|0})`;x.beginPath();x.arc(cx,cy,17,0,Math.PI);x.fill();x.strokeStyle='rgba(40,60,55,.55)';x.lineWidth=2;x.stroke();x.fillStyle='rgba(255,255,255,.35)';x.beginPath();x.arc(cx-4,cy+4,6,0,7);x.fill()}}
+ else if(kind==='feather'){x.fillStyle='#f2ece2';x.fillRect(0,0,256,256);for(let i=0;i<340;i++){const a=rnd()*256,b=rnd()*256,l=26+rnd()*40,v=150+rnd()*105|0;x.strokeStyle=`rgba(${v},${v*.9|0},${v*.78|0},.7)`;x.lineWidth=2;x.beginPath();x.moveTo(a,b);x.lineTo(a+l*.5,b+l);x.stroke();x.lineWidth=1;for(let k=1;k<5;k++){x.beginPath();x.moveTo(a+l*.1*k,b+l*.2*k);x.lineTo(a+l*.1*k-7,b+l*.2*k+8);x.stroke()}}}
  else{for(let i=0;i<3600;i++){const v=205+rnd()*50|0;x.fillStyle=`rgba(${v},${v},${v},.32)`;x.fillRect(rnd()*256,rnd()*256,2,2)}}
- const t=new THREE.CanvasTexture(cv);t.wrapS=t.wrapT=THREE.RepeatWrapping;const rp={roof:[7,3],path:[1.6,7],wood:[2,2],plaster:[3,2],stone:[3,3],leaf:[3,3]}[kind];if(rp)t.repeat.set(rp[0],rp[1]);t.encoding=THREE.sRGBEncoding;t.anisotropy=4;return TEXC[kind]=t}
+ const t=new THREE.CanvasTexture(cv);t.wrapS=t.wrapT=THREE.RepeatWrapping;const rp={roof:[7,3],path:[1.6,7],wood:[2,2],plaster:[3,2],stone:[3,3],leaf:[3,3],fur:[3,3],scales:[4,4],feather:[3,3]}[kind];if(rp)t.repeat.set(rp[0],rp[1]);t.encoding=THREE.sRGBEncoding;t.anisotropy=4;return TEXC[kind]=t}
 const MAT=(c,r=.92,e=0,kind='speckle')=>new THREE.MeshStandardMaterial({color:c,map:makeTex(kind),roughness:Math.max(r,.82),metalness:0,emissive:e,emissiveIntensity:e?.55:0});
 function mesh(geo,mat,x=0,y=0,z=0,parent=scene){const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
 function noise(x,z){return Math.sin(x*.035)*Math.cos(z*.041)*4+Math.sin(x*.011+z*.017)*7+Math.cos(x*.09-z*.06)*1.4}
@@ -4254,10 +4258,17 @@ const home=new THREE.Group();scene.add(home);
  [[8,-16,16],[8,5,6],[34,-8,32]].forEach(a=>{mesh(new THREE.BoxGeometry(.35,.35,a[2]),post,a[0],2.4,a[1],home);mesh(new THREE.BoxGeometry(.35,.35,a[2]),post,a[0],1.2,a[1],home)});mesh(new THREE.BoxGeometry(.4,3.4,.4),post,8,1.7,-8,home);mesh(new THREE.BoxGeometry(.4,3.4,.4),post,8,1.7,2,home);
  mesh(new THREE.CylinderGeometry(2.2,2.2,1.4,10),MAT(0xe8c95a),30,.7,3,home).rotation.z=Math.PI/2;mesh(new THREE.BoxGeometry(5,1,2),MAT(0x5da9c9),30,.5,-18,home);
  // trader stall
- const tr=new THREE.Group();tr.position.set(-24,0,42);tr.rotation.y=.35;home.add(tr);mesh(new THREE.BoxGeometry(10,1,5),MAT(0x8b5e34),0,2,0,tr);[[-4.5,-2],[4.5,-2],[-4.5,2],[4.5,2]].forEach(p=>mesh(new THREE.CylinderGeometry(.25,.25,6,6),MAT(0x6b3d20),p[0],3,p[1],tr));const can=mesh(new THREE.BoxGeometry(12,.5,7),MAT(0xb83a3a,.96,0,'wood'),0,6.2,0,tr);can.rotation.z=.06;for(let i=-2;i<=2;i++)mesh(new THREE.BoxGeometry(1.2,.55,7.1),MAT(0xfff2d8),i*2.4,6.22,0,tr).rotation.z=.06;mesh(new THREE.BoxGeometry(7,1.6,.35),MAT(0xfff2d8),0,7.4,2.8,tr);mesh(new THREE.BoxGeometry(6.2,.7,.4),MAT(0xd94f4f,.5,0xaa2233),0,7.4,3,tr);[[-6,3],[6,3],[-6,-3]].forEach(p=>mesh(new THREE.BoxGeometry(2.2,2.2,2.2),MAT(0xb9825a),p[0],1.1,p[1],tr));for(let i=0;i<6;i++)mesh(new THREE.SphereGeometry(.55,10,8),MAT([0xff6b9d,0xffd66e,0x55e6ff][i%3],.4),-3+i*1.2,2.9,1.4,tr);
+ const tr=new THREE.Group();tr.position.set(-24,height(-24,42),42);mesh(new THREE.BoxGeometry(15,.7,11),MAT(0x9a6a42,.97,0,'wood'),0,.18,0,tr);tr.rotation.y=.35;home.add(tr);mesh(new THREE.BoxGeometry(10,1,5),MAT(0x8b5e34),0,2,0,tr);[[-4.5,-2],[4.5,-2],[-4.5,2],[4.5,2]].forEach(p=>mesh(new THREE.CylinderGeometry(.25,.25,6,6),MAT(0x6b3d20),p[0],3,p[1],tr));const can=mesh(new THREE.BoxGeometry(12,.5,7),MAT(0xb83a3a,.96,0,'wood'),0,6.2,0,tr);can.rotation.z=.06;for(let i=-2;i<=2;i++)mesh(new THREE.BoxGeometry(1.2,.55,7.1),MAT(0xfff2d8),i*2.4,6.22,0,tr).rotation.z=.06;mesh(new THREE.BoxGeometry(7,1.6,.35),MAT(0xfff2d8),0,7.4,2.8,tr);mesh(new THREE.BoxGeometry(6.2,.7,.4),MAT(0xd94f4f,.5,0xaa2233),0,7.4,3,tr);[[-6,3],[6,3],[-6,-3]].forEach(p=>mesh(new THREE.BoxGeometry(2.2,2.2,2.2),MAT(0xb9825a),p[0],1.1,p[1],tr));for(let i=0;i<6;i++)mesh(new THREE.SphereGeometry(.55,10,8),MAT([0xff6b9d,0xffd66e,0x55e6ff][i%3],.4),-3+i*1.2,2.9,1.4,tr);
 }
-const NEST_POS=[[13,-18],[19,-18],[25,-18],[16,-8],[26,-8]];
-const nestMeshes=NEST_POS.map((p,i)=>{const g=new THREE.Group();g.position.set(p[0],0,p[1]);scene.add(g);const ring=mesh(new THREE.TorusGeometry(2,.55,8,18),MAT(0x8b5e34),0,.55,0,g);ring.rotation.x=Math.PI/2;mesh(new THREE.CylinderGeometry(1.8,2.1,.5,14),MAT(0xe8d29a),0,.35,0,g);const egg=makeEgg('common',1.15);egg.position.y=1.25;egg.visible=false;g.add(egg);return{g,egg}});
+const NEST_POS=[[13,-18],[19,-18],[25,-18],[16,-8],[26,-8],[31,-18],[13,-1],[20,-1],[27,-1],[31,-8],[16,4],[26,4]];
+const PEN_CAP=[5,7,9,12],PEN_COST=[300,700,1400];const nestCap=()=>PEN_CAP[Math.min(S.up.pen,3)];
+const nestMeshes=NEST_POS.map((p,i)=>{const g=new THREE.Group();g.position.set(p[0],0,p[1]);g.visible=i<5;scene.add(g);const ring=mesh(new THREE.TorusGeometry(2,.55,8,18),MAT(0x8b5e34),0,.55,0,g);ring.rotation.x=Math.PI/2;mesh(new THREE.CylinderGeometry(1.8,2.1,.5,14),MAT(0xe8d29a),0,.35,0,g);const egg=makeEgg('common',1.15);egg.position.y=1.25;egg.visible=false;g.add(egg);return{g,egg}});
+const penDecor=new THREE.Group();scene.add(penDecor);
+{for(let i=0;i<8;i++){const x=8+i*3.7;mesh(new THREE.SphereGeometry(.42,10,8),MAT(0xffd98a,.3,0xffaa33),x,3.9,8,penDecor);mesh(new THREE.SphereGeometry(.42,10,8),MAT(0xffd98a,.3,0xffaa33),x,3.9,-24,penDecor)}
+ for(let i=0;i<10;i++){const b=mesh(new THREE.BoxGeometry(1.6,2.2,.15),MAT([0xff6b9d,0x55e6ff,0xffd66e,0x9dff8a][i%4],.85),10+i*2.5,2.6,8.2,penDecor);b.rotation.x=.12}
+ const arch=mesh(new THREE.TorusGeometry(4.6,.45,8,20,Math.PI),MAT(0xffc83d,.35,0xffaa00),8,0,-3,penDecor);arch.rotation.y=Math.PI/2;
+ mesh(new THREE.ConeGeometry(1.6,2.4,6),MAT(0xffd66e,.3,0xffaa00),21,7.5,-24,penDecor)}
+function applyPen(){nestMeshes.forEach((n,i)=>n.g.visible=i<nestCap());penDecor.visible=S.up.pen>0;penDecor.children.forEach((c,i)=>c.visible=S.up.pen>=3||i<16||S.up.pen>=2)}
 function makeEgg(rarity,s=1){const g=new THREE.Group();const e=mesh(new THREE.SphereGeometry(.75*s,18,14),MAT(RAR[rarity].color,.32,rarity==='common'?0:RAR[rarity].color),0,0,0,g);e.scale.y=1.35;for(let i=0;i<9;i++){const a=i/9*6.28;mesh(new THREE.SphereGeometry(.11*s,6,5),MAT(rarity==='legendary'?0x6b4a00:0xffffff,.4),Math.cos(a)*.68*s,Math.sin(i*2.3)*.55*s,Math.sin(a)*.68*s,g)}if(rarity==='legendary'||rarity==='epic'){const ring=mesh(new THREE.TorusGeometry(1.05*s,.07*s,6,24),MAT(RAR[rarity].color,.25,RAR[rarity].color),0,0,0,g);ring.rotation.x=Math.PI/2.4}return g}
 // player
 const player=new THREE.Group();player.position.set(0,0,24);scene.add(player);
@@ -4325,7 +4336,7 @@ function makeAnimalFallback(a){const g=new THREE.Group();const name=a.name;const
   const ring=mesh(new THREE.TorusGeometry(1.95,.06,8,40),M(0xffc83d,.2,0xffaa00),0,2.75,0,g);ring.rotation.x=Math.PI/2;g.userData.ring=ring;
   const halo=mesh(new THREE.TorusGeometry(.72,.045,8,32),M(0xfff2b0,.2,0xffcc33),0,3.85,1.55,g);halo.rotation.x=Math.PI/2.3}
  g.userData.legs=legs;g.userData.wings=wings;g.userData.segs=segs;
- g.scale.setScalar(a.rarity==='legendary'?1.32:a.rarity==='epic'?1.16:1);scene.add(g);return g}
+ const fs=a.rarity==='legendary'?1.32:a.rarity==='epic'?1.16:1;g.scale.setScalar(fs);g.userData.saddleY=2.45*fs;g.userData.saddleZ=0;g.userData.mountH=3.4*fs;g.userData.mountR=1.3*fs;scene.add(g);return g}
 
 // ===== REAL MODELS (Quaternius CC0) =====
 const MODEL_MAP={
@@ -4360,10 +4371,24 @@ function makeAnimal(a){const spec=MODEL_MAP[a.name];const src=spec&&gltfCache[sp
  const tint=spec[2];
  inner.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;
   if(o.material){o.material=brighten(o.material.clone());const mn=(o.material.name||'').toLowerCase();
+   const coat=/Serpent|Leviathan|Drake|Dragon|Raptor/.test(a.name)?'scales':/Phoenix|Griffin/.test(a.name)?'feather':'fur';
+   if(!mn.includes('eye')&&!mn.includes('black')&&!mn.includes('nose')&&!mn.includes('hoof')&&!mn.includes('claw')&&!mn.includes('horn')){o.material.map=makeTex(coat);o.material.bumpMap=makeTex(coat);o.material.bumpScale=.035;o.material.roughness=.94;
+    if(o.geometry&&!o.geometry.attributes.uv){o.geometry=o.geometry.clone();const pos=o.geometry.attributes.position,nor=o.geometry.attributes.normal,uvs=new Float32Array(pos.count*2),bb=new THREE.Box3().setFromBufferAttribute(pos),bs=bb.getSize(new THREE.Vector3()),us=2.2/Math.max(bs.x,bs.y,bs.z,.001);
+     for(let vi=0;vi<pos.count;vi++){const px=pos.getX(vi),py=pos.getY(vi),pz=pos.getZ(vi);let u,v;
+      if(nor){const ax=Math.abs(nor.getX(vi)),ay=Math.abs(nor.getY(vi)),az=Math.abs(nor.getZ(vi));
+       if(ax>=ay&&ax>=az){u=pz;v=py}else if(ay>=az){u=px;v=pz}else{u=px;v=py}}else{u=px;v=py}
+      uvs[vi*2]=u*us;uvs[vi*2+1]=v*us}
+     o.geometry.setAttribute('uv',new THREE.BufferAttribute(uvs,2))}}
    if(a.name==='Frost Bear'&&mn.includes('horn'))o.visible=false;
-   if(tint&&!mn.includes('eye')&&!mn.includes('black')&&!mn.includes('nose'))o.material.color.lerp(new THREE.Color(tint),mn.includes('main_light')||mn.includes('belly')?.22:mn.includes('hair')?.15:.42);
+   if(tint&&!mn.includes('eye')&&!mn.includes('black')&&!mn.includes('nose'))o.material.color.lerp(new THREE.Color(tint),mn.includes('main_light')||mn.includes('belly')?.45:mn.includes('hair')||mn.includes('dark')?.30:.78);if(mn.includes('dark')||mn.includes('hair'))o.material.color.multiplyScalar(.72);if(mn.includes('main_light')||mn.includes('belly'))o.material.color.lerp(new THREE.Color(0xffffff),.18);
    if(a.rarity==='legendary'||a.name.includes('Crystal')||a.name.includes('Star')){o.material.emissive=new THREE.Color(tint||0xffd66e);o.material.emissiveIntensity=.18}}}});
  const wings=spec[3]==='wings'?addWings(g,targetH,a.color,(a.rarity==='epic'||a.rarity==='legendary')?a.color:0):[];
+ const SADDLE_F={'horse':.64,'horse-white':.64,'fox':.52,'deer':.58,'stag':.52,'wolf':.54,'bull':.60,'velociraptor':.52,'apatosaurus':.50,'dragon':.55};
+ const saddleY=targetH*(SADDLE_F[spec[0]]||.58),saddleZ=spec[0]==='apatosaurus'?targetH*.07:spec[0]==='dragon'?-targetH*.05:spec[0]==='fox'||spec[0]==='wolf'?targetH*.08:0;
+ const blanket=mesh(new THREE.SphereGeometry(targetH*.20,14,10),MAT(a.rarity==='legendary'?0x7b3fd4:a.rarity==='epic'?0x9e3d5a:0x3868a8,.95,0,'wood'),0,saddleY-.06,saddleZ,g);blanket.scale.set(1,.42,1.3);
+ const saddle=mesh(new THREE.SphereGeometry(targetH*.15,14,10),MAT(0x8b5e34,.9,0,'wood'),0,saddleY+.10,saddleZ,g);saddle.scale.set(1,.38,1.2);
+ const strap=mesh(new THREE.TorusGeometry(targetH*.24,.04,6,24),MAT(0x5a3a20,.9),0,saddleY-targetH*.14,saddleZ,g);strap.rotation.y=Math.PI/2;strap.scale.set(1,.85,1);
+ g.userData.saddleY=saddleY+.22;g.userData.saddleZ=saddleZ;g.userData.mountH=targetH;g.userData.mountR=Math.max(1.1,targetH*.34);
  if(spec[3]==='horn'){const horn=mesh(new THREE.ConeGeometry(.16,1.7,12),MAT(0xffd66e,.3,0xffaa00),0,targetH*.98,targetH*.34,g);horn.rotation.x=.5;
   const ring=mesh(new THREE.TorusGeometry(.36,.05,8,24),MAT(0xffd66e,.25,0xffaa00),0,targetH*.92,targetH*.38,g);ring.rotation.x=1.1}
  if(a.rarity==='epic')g.userData.particles=addParticles(g,0xc9a6ff,32,2.2);
@@ -4392,8 +4417,8 @@ async function loadRealModels(){
  rebuildAnimals();animalObjs.forEach((o,i)=>{if(pos[i])o.g.position.set(pos[i][0],height(pos[i][0],pos[i][1]),pos[i][1])});
  if(mountedIdx>=0)mounted=animalObjs[mountedIdx];
  const [ct,pt,bt,pm,rk,house,tower]=await Promise.all(['common-tree-1','pine-tree-1','birch-tree-1','palm-tree-1','rock-1','house-1','bell-tower'].map(loadGLB));
- instancedFromGLB(ct,scatter(170,78,640),7.6);instancedFromGLB(pt,scatter(160,95,660),9);
- instancedFromGLB(bt,scatter(120,82,600),7);instancedFromGLB(pm,scatter(55,150,620),8);
+ instancedFromGLB(ct,scatter(285,78,640),7.6);instancedFromGLB(pt,scatter(265,95,660),9);
+ instancedFromGLB(bt,scatter(195,82,600),7);instancedFromGLB(pm,scatter(85,150,620),8);
  instancedFromGLB(rk,scatter(220,45,660),2.2);
  if(house){PALACE_SITES.forEach((site,i)=>{const h=THREE.SkeletonUtils.clone(house.scene);
    const box=new THREE.Box3().setFromObject(h),size=box.getSize(new THREE.Vector3()),c=box.getCenter(new THREE.Vector3());
@@ -4404,9 +4429,20 @@ async function loadRealModels(){
     const tsc=42/Math.max(ts.y,.001);t.scale.setScalar(tsc);const tx=site[0]+28,tz=site[1]+10;
     t.position.set(tx-tc.x*tsc,height(tx,tz)-tb.min.y*tsc,tz-tc.z*tsc);t.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material)o.material=brighten(o.material.clone())}});scene.add(t)}})}
  else PALACE_SITES.forEach(site=>palace(site[0],site[1]));
+ if(house){[[-185,-145,17],[215,195,19],[-335,65,16],[155,-265,18],[425,125,20],[-125,385,17],[300,-140,15],[-420,-180,19]].forEach(site=>{const h=THREE.SkeletonUtils.clone(house.scene);
+   const box=new THREE.Box3().setFromObject(h),size=box.getSize(new THREE.Vector3()),c=box.getCenter(new THREE.Vector3());
+   const sc=site[2]/Math.max(size.y,.001);h.scale.setScalar(sc);
+   h.position.set(site[0]-c.x*sc,height(site[0],site[1])-box.min.y*sc,site[1]-c.z*sc);h.rotation.y=rand(0,6.28);
+   h.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material)o.material=brighten(o.material.clone())}});scene.add(h);
+   CIRCLE_COLLIDERS.push({x:site[0],z:site[1],r:site[2]*.55})});
+  if(tower)[[-250,320],[380,300],[-90,-420],[520,-80]].forEach(site=>{const t=THREE.SkeletonUtils.clone(tower.scene);const tb=new THREE.Box3().setFromObject(t),ts=tb.getSize(new THREE.Vector3()),tc=tb.getCenter(new THREE.Vector3());
+   const tsc=38/Math.max(ts.y,.001);t.scale.setScalar(tsc);
+   t.position.set(site[0]-tc.x*tsc,height(site[0],site[1])-tb.min.y*tsc,site[1]-tc.z*tsc);
+   t.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material)o.material=brighten(o.material.clone())}});scene.add(t);
+   CIRCLE_COLLIDERS.push({x:site[0],z:site[1],r:9})})}
 }
 loadRealModels();
-let heroMixer=null,heroActions={},heroCur=null,traderMixer=null;
+let heroMixer=null,heroActions={},heroCur=null,traderMixer=null,heroBones={},ridePose=0;
 function setupCharacter(gltf,targetH,hideWeapons=true){const inner=THREE.SkeletonUtils.clone(gltf.scene);
  inner.traverse(o=>{if(/Sword|Shield|Crossbow|Knife|Throwable|Spellbook|Wand|Staff/.test(o.name||''))o.visible=false;
   if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;if(o.material){o.material=o.material.clone();o.material.roughness=.92;o.material.metalness=0}}});
@@ -4418,9 +4454,9 @@ function setupCharacter(gltf,targetH,hideWeapons=true){const inner=THREE.Skeleto
  if(actions.idle)actions.idle.play();return{inner,mixer,actions}}
 async function loadCharacters(){
  const hero=await loadGLB('hero');
- if(hero){const c=setupCharacter(hero,3.35);player.children.slice().forEach(ch=>player.remove(ch));player.add(c.inner);heroMixer=c.mixer;heroActions=c.actions;heroCur=c.actions.idle;player.userData.realHero=true}
+ if(hero){const c=setupCharacter(hero,3.35);player.children.slice().forEach(ch=>player.remove(ch));player.add(c.inner);heroMixer=c.mixer;heroActions=c.actions;heroCur=c.actions.idle;player.userData.realHero=true;c.inner.traverse(o=>{if(['upperleg.l','upperleg.r','lowerleg.l','lowerleg.r','upperarm.l','upperarm.r','lowerarm.l','lowerarm.r','hips','spine'].includes(o.name))heroBones[o.name]=o})}
  const tr=await loadGLB('trader');
- if(tr){const c=setupCharacter(tr,3.45);const g=new THREE.Group();g.position.set(-15.5,0,49);g.rotation.y=3.0;g.add(c.inner);scene.add(g);traderMixer=c.mixer;
+ if(tr){const c=setupCharacter(tr,3.85);const g=new THREE.Group();g.position.set(-17.5,height(-24,42)+.55,46.5);g.rotation.y=2.6;g.add(c.inner);scene.add(g);traderMixer=c.mixer;
   if(c.actions.interact){c.actions.interact.play();c.actions.interact.timeScale=.55}}
 }
 loadCharacters();
@@ -4447,7 +4483,7 @@ addEventListener('pointerup',()=>{drag=false;dragBtn=-1});addEventListener('poin
 addEventListener('pointermove',e=>{if(!drag)return;camYawT-=(e.clientX-lx)*.0042;camPitchT=clamp(camPitchT+(e.clientY-ly)*.0032,-.52,1.12);lx=e.clientX;ly=e.clientY;advanceTut(1)});
 addEventListener('wheel',e=>{camDistT=clamp(camDistT+Math.sign(e.deltaY)*1.6,9,26)},{passive:true});let camDistT=15,camDistCur=15;
 const joyEl=$('joy');joyEl.addEventListener('pointermove',e=>{if(e.buttons){const r=joyEl.getBoundingClientRect();joy.x=clamp((e.clientX-r.left-59)/42,-1,1);joy.y=clamp((e.clientY-r.top-59)/42,-1,1);$('stick').style.transform=`translate(${joy.x*34}px,${joy.y*34}px)`}});joyEl.addEventListener('pointerup',()=>{joy={x:0,y:0};$('stick').style.transform=''});
-$('btnE').onclick=interact;$('btnR').onclick=toggleRide;$('btnQ').onclick=ping;$('btnJump').onclick=()=>{doJump();keys.Space=true;setTimeout(()=>keys.Space=false,450)};
+$('btnIndex').onclick=()=>openCollection();$('btnE').onclick=interact;$('btnR').onclick=toggleRide;$('btnQ').onclick=ping;$('btnJump').onclick=()=>{doJump();keys.Space=true;setTimeout(()=>keys.Space=false,450)};
 function toast(t,ms=2600){$('toast').innerHTML=t;$('toast').style.opacity=1;setTimeout(()=>$('toast').style.opacity=0,ms)}
 const TUT=['🥚 <b>Step 1:</b> Move with WASD. A = left, D = right.','🎥 <b>Step 2:</b> Hold Left or Right mouse + drag camera. Drag up/down to tilt camera (inverted pitch).','📡 <b>Step 3:</b> Follow radar dots to a glowing egg nest. Press Q to ping.','🥚 <b>Step 4:</b> Press E to pick egg — return timer starts! Race it home.','🏠 <b>Step 5:</b> Bring eggs home. Press E at the 5 nests to place one.','🐣 <b>Step 6:</b> Wait for hatch timer, then press E at nest to reveal.','🐴 <b>Step 7:</b> R ride. Space jump / hold Space on flyer to fly. Faster mount = farther eggs in time!'];
 function showTut(){$('tut').innerHTML=S.tut<TUT.length?TUT[S.tut]+' <button onclick="skipTut()" style="padding:5px 10px;font-size:12px">Skip</button>':'🎉 Tutorial complete — hunt legendary eggs!';$('tut').style.display=S.tut<TUT.length?'block':'none'}
@@ -4456,36 +4492,46 @@ function carryCap(){return 3+S.up.basket*2}function carried(){return Object.valu
 function nearestEgg(){let best=null,bd=1e9;spawns.forEach(sp=>{if(sp.egg){const d=Math.hypot(sp.x-player.position.x,sp.z-player.position.z);if(d<bd){bd=d;best=sp}}});return{sp:best,d:bd}}
 function ping(){const n=nearestEgg();if(n.sp){toast(`📡 ${RAR[n.sp.rarity].icon} ${RAR[n.sp.rarity].name} egg<br><span style="font-size:.55em">${Math.round(n.d)}m away</span>`);advanceTut(2)}}
 function context(){const p=player.position;const n=nearestEgg();if(n.sp&&n.d<5)return{type:'egg',sp:n.sp,text:`E — Pick up ${RAR[n.sp.rarity].icon} ${RAR[n.sp.rarity].name} Egg`};
- for(let i=0;i<5;i++){if(Math.hypot(p.x-NEST_POS[i][0],p.z-NEST_POS[i][1])<5){const nest=S.nests[i];if(nest&&nest.ready)return{type:'hatch',i,text:'E — Hatch reveal! 🐣'};if(nest)return{type:'nestwait',i,text:`Nest ${i+1}: ${RAR[nest.rarity].name} egg • ${Math.ceil(nest.remain)}s`};return{type:'nest',i,text:carried()?`E — Place egg in Nest ${i+1} (empty)`:`Nest ${i+1} empty — bring an egg home`}}}
+ for(let i=0;i<nestCap();i++){if(Math.hypot(p.x-NEST_POS[i][0],p.z-NEST_POS[i][1])<5){const nest=S.nests[i];if(nest&&nest.ready)return{type:'hatch',i,text:'E — Hatch reveal! 🐣'};if(nest)return{type:'nestwait',i,text:`Nest ${i+1}: ${RAR[nest.rarity].name} egg • ${Math.ceil(nest.remain)}s`};return{type:'nest',i,text:carried()?`E — Place egg in Nest ${i+1} (empty)`:`Nest ${i+1} empty — bring an egg home`}}}
+ if(Math.hypot(p.x+8.2,p.z+14.5)<5.5)return{type:'bed',text:'E — 🛏️ Sleep till morning (stamina refill)'};
+ if(Math.hypot(p.x+20,p.z+16)<4.5)return{type:'fire',text:'E — 🔥 Rest by fireplace (stamina + warm)'};
+ if(Math.hypot(p.x+6.6,p.z+9)<3.6)return{type:'storage',text:'E — 📦 Egg storage shelf'};
  if(Math.hypot(p.x+14,p.z+5.3)<6)return{type:'house',text:'🏠 Your cottage — walk through the open door'};
  if(Math.hypot(p.x+24,p.z-42)<10)return{type:'trader',text:'E — Trader shop 🪙'};
  const a=animalObjs.find(o=>Math.hypot(o.g.position.x-p.x,o.g.position.z-p.z)<6);if(a&&!mounted)return{type:'animal',a,text:`R — Ride ${a.a.icon} ${a.a.name} (speed ${a.a.speed})`};
  if(mounted)return{type:'mounted',text:`R — Dismount ${mounted.a.name}`};return null}
 function interact(){if(!playing)return;const c=context();if(!c)return;
  if(c.type==='egg'){if(carried()>=carryCap()){toast('🎒 Egg basket full! Bring eggs home.');return}const distHome=Math.hypot(c.sp.x,c.sp.z);const total=RETURN_TIME[c.sp.rarity];eggTimers.push({rarity:c.sp.rarity,remain:total,total,dist:distHome,sp:c.sp});S.eggs[c.sp.rarity]++;S.collected++;scene.remove(c.sp.egg);c.sp.egg=null;c.sp.timer=rand(45,110);toast(`⏱️ ${RAR[c.sp.rarity].icon} ${RAR[c.sp.rarity].name} egg! Bring home in ${total}s<br><span style="font-size:.55em">${Math.round(distHome)}m • need avg speed ${(distHome/total).toFixed(1)} • Basket ${carried()}/${carryCap()}</span>`,3400);advanceTut(3);checkQuest()}
- if(c.type==='nest'){openNest(c.i)} if(c.type==='hatch')hatch(c.i); if(c.type==='trader')openShop(); save();updateHUD()}
-function openNest(i){if(S.nests.every(n=>n)){toast('🪺 All 5 nests full! Wait for one to hatch.');return}let rows=Object.keys(RAR).map(r=>`<div class=row><span>${RAR[r].icon} ${RAR[r].name} egg × ${S.eggs[r]}<br><small>Hatch ${RAR[r].time}s • random ${RAR[r].name} animal</small></span><button ${S.eggs[r]?'':'disabled style=opacity:.35'} onclick="placeEgg(${i},'${r}')">Place</button></div>`).join('');showModal(`<h2>🪺 Nest ${i+1} of 5</h2><p>Only 5 nests total. A nest stays occupied until its egg hatches.</p>${rows}<button onclick="closeModal()">Close</button>`)}
+ if(c.type==='nest'){openNest(c.i)} if(c.type==='hatch')hatch(c.i); if(c.type==='trader')openShop();
+ if(c.type==='bed'){dayT=.30;stamina=100;toast('🌅 You slept well. Morning! Stamina full.')}
+ if(c.type==='fire'){stamina=100;toast('🔥 Warm and rested. Stamina full.')}
+ if(c.type==='storage')openStorage(); save();updateHUD()}
+function openNest(i){if(S.nests.slice(0,nestCap()).every(n=>n)){toast(`🪺 All ${nestCap()} nests full! Wait for one to hatch or upgrade pen at trader.`);return}let rows=Object.keys(RAR).map(r=>`<div class=row><span>${RAR[r].icon} ${RAR[r].name} egg × ${S.eggs[r]}<br><small>Hatch ${RAR[r].time}s • random ${RAR[r].name} animal</small></span><button ${S.eggs[r]?'':'disabled style=opacity:.35'} onclick="placeEgg(${i},'${r}')">Place</button></div>`).join('');showModal(`<h2>🪺 Nest ${i+1} of ${nestCap()}</h2><p>Pen Lv${S.up.pen} — ${nestCap()} nests. Upgrade pen at trader for more. A nest stays occupied until its egg hatches.</p>${rows}<button onclick="closeModal()">Close</button>`)}
 window.placeEgg=(i,r)=>{if(S.nests[i]||!S.eggs[r])return;S.eggs[r]--;S.nests[i]={rarity:r,remain:RAR[r].time,ready:false};closeModal();toast(`🪺 ${RAR[r].name} egg placed in Nest ${i+1}`);advanceTut(4);save();syncNests();updateHUD()};
 function hatch(i){const nest=S.nests[i];if(!nest||!nest.ready)return;const pool=SPECIES[nest.rarity];const sp=pool[Math.floor(Math.random()*pool.length)];const luck=Math.random();const bonus=luck>.9?4:luck>.7?2:0;const a={name:sp[0],speed:sp[1]+bonus,ability:sp[2],icon:sp[3],color:sp[4],rarity:nest.rarity};S.animals.push(a);S.nests[i]=null;S.hatched++;S.coins+=nest.rarity==='legendary'?200:nest.rarity==='epic'?100:nest.rarity==='rare'?45:20;rebuildAnimals();syncNests();advanceTut(5);checkQuest();showModal(`<div style="text-align:center"><div style="font-size:76px">${a.icon}</div><h2>${a.name} hatched!</h2><p>${RAR[a.rarity].name} • Speed ${a.speed} • ${a.ability==='fly'?'🪽 Can fly':a.ability==='swim'?'🌊 Swims fast':'🐾 Land mount'}${bonus?' • 🍀 Lucky +'+bonus+' speed!':''}</p><p>It is waiting in your home pen. Press R near it to ride.</p><button onclick="closeModal()">Amazing!</button></div>`);save();updateHUD()}
 function syncNests(){nestMeshes.forEach((n,i)=>{const nest=S.nests[i];n.egg.visible=!!nest;if(nest){n.g.remove(n.egg);n.egg=makeEgg(nest.rarity,1.15);n.egg.position.y=1.25;n.g.add(n.egg)}})}
-function toggleRide(){if(mounted){mounted=null;flyY=0;toast('Dismounted');return}const c=context();if(c&&c.type==='animal'){mounted=c.a;toast(`${mounted.a.icon} Riding ${mounted.a.name} • Speed ${mounted.a.speed}`);advanceTut(6)}else toast('Go near a hatched animal in your pen, then R')}
+function toggleRide(){if(mounted){player.position.x+=Math.cos(player.rotation.y)*2.4;player.position.z-=Math.sin(player.rotation.y)*2.4;mounted=null;flyY=0;toast('Dismounted');return}const c=(()=>{const a=animalObjs.filter(o=>Math.hypot(o.g.position.x-player.position.x,o.g.position.z-player.position.z)<7).sort((x,y)=>Math.hypot(x.g.position.x-player.position.x,x.g.position.z-player.position.z)-Math.hypot(y.g.position.x-player.position.x,y.g.position.z-player.position.z))[0];return a?{type:'animal',a}:context()})();if(c&&c.type==='animal'){mounted=c.a;toast(`${mounted.a.icon} Riding ${mounted.a.name} • Speed ${mounted.a.speed}`);advanceTut(6)}else toast('Go near a hatched animal in your pen, then R')}
 function showModal(html){$('modalCard').innerHTML=html;$('modal').style.display='grid'}window.closeModal=()=>$('modal').style.display='none';
-function openShop(){const items=[['radar','📡 Radar Upgrade','See eggs farther + clearer pings',120],['basket','🎒 Bigger Egg Basket','+2 egg carry',100],['boots','🥾 Trail Boots','+25% walking speed',90],['saddle','🐴 Swift Saddle','+15% mount speed — beat egg timers',140],['home','🏠 Cozy Home','Nests hatch 25% faster + lanterns',160]];
+function openStorage(){showModal(`<h2>📦 Egg Storage</h2><p>Stored eggs are safe at home. Carry capacity ${carryCap()}.</p>`+Object.keys(RAR).map(r=>`<div class=row><span>${RAR[r].icon} ${RAR[r].name}: carried ${S.eggs[r]} • stored ${S.storage[r]}</span><span><button onclick="storeEgg('${r}',1)">Store</button> <button onclick="storeEgg('${r}',-1)">Take</button></span></div>`).join('')+`<button onclick="closeModal()">Close</button>`)}
+window.storeEgg=(r,d)=>{if(d>0&&S.eggs[r]>0){S.eggs[r]--;S.storage[r]++}if(d<0&&S.storage[r]>0&&carried()<carryCap()){S.storage[r]--;S.eggs[r]++}save();openStorage();updateHUD()};
+function openShop(){const items=[['radar','📡 Radar Upgrade','See eggs farther + clearer pings',120],['basket','🎒 Bigger Egg Basket','+2 egg carry',100],['boots','🥾 Trail Boots','+25% walking speed',90],['saddle','🐴 Swift Saddle','+15% mount speed — beat egg timers',140],['home','🏠 Cozy Home','Nests hatch 25% faster + lanterns',160],['pen',`🪺 Upgrade Pen (Lv${S.up.pen} → ${S.up.pen>=3?'MAX':S.up.pen+1})`,S.up.pen>=3?'12 nests, golden arch — maxed':`Nests ${nestCap()} → ${PEN_CAP[S.up.pen+1]} + pen decorations`,S.up.pen>=3?99999:PEN_COST[S.up.pen]]];
  showModal(`<h2>🪙 Trader</h2><p>Coins: <b>${S.coins}</b> • Eggs sell for coins, upgrades help reach legendary lands.</p>`+items.map(it=>`<div class=row><span><b>${it[1]}</b> Lv${S.up[it[0]]}<br><small>${it[2]}</small></span><button onclick="buy('${it[0]}',${it[3]})">🪙 ${it[3]}</button></div>`).join('')+Object.keys(RAR).map(r=>`<div class=row><span>Sell ${RAR[r].icon} ${RAR[r].name} egg ×${S.eggs[r]}</span><button onclick="sellEgg('${r}')">Sell</button></div>`).join('')+`<button onclick="closeModal()">Close</button>`)}
-window.buy=(k,cost)=>{if(S.coins<cost){toast('Not enough coins');return}S.coins-=cost;S.up[k]++;save();openShop();updateHUD();toast('Upgrade bought!')};
+window.buy=(k,cost)=>{if(k==='pen'&&S.up.pen>=3){toast('Pen already max level!');return}if(S.coins<cost){toast('Not enough coins');return}S.coins-=cost;S.up[k]++;if(k==='pen'){applyPen();toast(`🪺 Pen upgraded! Now ${nestCap()} nests`)}save();openShop();updateHUD();if(k!=='pen')toast('Upgrade bought!')};
 window.sellEgg=r=>{if(!S.eggs[r])return;S.eggs[r]--;S.coins+={common:15,rare:40,epic:100,legendary:250}[r];save();openShop();updateHUD()};
 function openCollection(){const all=Object.entries(SPECIES).flatMap(([r,list])=>list.map(sp=>({r,sp})));const found=new Set(S.animals.map(a=>a.name));const fc=all.filter(x=>found.has(x.sp[0])).length;showModal(`<h2>📖 Animal Index</h2><p><b>${fc} found</b> • ${all.length-fc} yet to find • ${all.length} total</p><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:10px;max-height:55vh;overflow:auto">`+all.map(({r,sp})=>found.has(sp[0])?`<div style="background:#ffffff18;border:2px solid ${RAR[r].css};border-radius:16px;padding:12px;text-align:center"><div style="font-size:44px">${sp[3]}</div><b>${sp[0]}</b><br><small>${RAR[r].name} • speed ${sp[1]}<br>${sp[2]}</small></div>`:`<div style="background:#101820;border:2px dashed #ffffff44;border-radius:16px;padding:12px;text-align:center;color:#9fb3c8"><div style="font-size:44px;filter:brightness(0);opacity:.75">${sp[3]}</div><b>???</b><br><small>${RAR[r].name} • yet to find</small></div>`).join('')+'</div><button onclick="closeModal()">Close</button>')}
 const QUESTS=[['Collect 1 egg',()=>S.collected>=1,30],['Hatch 1 animal',()=>S.hatched>=1,50],['Collect 5 eggs',()=>S.collected>=5,80],['Hatch 3 animals',()=>S.hatched>=3,120],['Hatch a Rare or better',()=>S.animals.some(a=>a.rarity!=='common'),150],['Hatch an Epic or Legendary',()=>S.animals.some(a=>a.rarity==='epic'||a.rarity==='legendary'),300]];
 function checkQuest(){while(S.quest<QUESTS.length&&QUESTS[S.quest][1]()){S.coins+=QUESTS[S.quest][2];toast(`✅ Quest complete! +🪙${QUESTS[S.quest][2]}`);S.quest++}save()}
-function updateHUD(){const n=nearestEgg();$('stats').innerHTML=`🪙 <b>${S.coins}</b> &nbsp; 🎒 Eggs ${carried()}/${carryCap()}<br>${Object.keys(RAR).map(r=>`${RAR[r].icon} ${S.eggs[r]}`).join(' &nbsp; ')}<br>🐾 Animals ${S.animals.length} &nbsp; 🪺 Nests ${S.nests.filter(Boolean).length}/5<br>⚡ Stamina<div class=bar><i style="width:${stamina}%"></i></div>${mounted?`🐴 ${mounted.a.name} speed ${mounted.a.speed}`:'🚶 On foot'}`;
+function updateHUD(){const n=nearestEgg();$('stats').innerHTML=`🪙 <b>${S.coins}</b> &nbsp; 🎒 Eggs ${carried()}/${carryCap()}<br>${Object.keys(RAR).map(r=>`${RAR[r].icon} ${S.eggs[r]}`).join(' &nbsp; ')}<br>🐾 Animals ${S.animals.length} &nbsp; 🪺 Nests ${S.nests.filter(Boolean).length}/${nestCap()}<br>⚡ Stamina<div class=bar><i style="width:${stamina}%"></i></div>${mounted?`🐴 ${mounted.a.name} speed ${mounted.a.speed}`:'🚶 On foot'}`;
  $('quest').innerHTML=S.quest<QUESTS.length?`🎯 <b>Quest ${S.quest+1}/${QUESTS.length}</b><br>${QUESTS[S.quest][0]}<br><small>Reward 🪙${QUESTS[S.quest][2]} • C animal index</small>`:'🏆 All quests complete — legendary hunt!';
  $('radarText').innerHTML=n.sp?`📡 Nearest ${RAR[n.sp.rarity].icon} ${Math.round(n.d)}m`:'📡 No eggs';}
 function drawRadar(){const c=$('radar').getContext('2d');c.clearRect(0,0,300,300);c.fillStyle='#10251f';c.beginPath();c.arc(150,150,148,0,7);c.fill();c.strokeStyle='#7dffc455';[45,90,135].forEach(r=>{c.beginPath();c.arc(150,150,r,0,7);c.stroke()});const range=130+S.up.radar*70;const plot=(x,z,col,s=5)=>{let dx=(x-player.position.x)/range*140,dz=(z-player.position.z)/range*140;const d=Math.hypot(dx,dz);if(d>140){dx*=140/d;dz*=140/d}c.fillStyle=col;c.beginPath();c.arc(150+dx,150+dz,s,0,7);c.fill()};plot(0,0,'#ffd66e',7);spawns.forEach(sp=>{if(sp.egg)plot(sp.x,sp.z,RAR[sp.rarity].css,sp.rarity==='legendary'?7:5)});c.fillStyle='#fff';c.beginPath();c.moveTo(150,138);c.lineTo(158,158);c.lineTo(142,158);c.fill()}
 const COLLIDERS=[{x1:-23.1,x2:-4.9,z1:-19.1,z2:-18.3},{x1:-23.1,x2:-22.3,z1:-19,z2:-5},{x1:-5.7,x2:-4.9,z1:-19,z2:-5},{x1:-23,x2:-16.2,z1:-5.7,z2:-4.9},{x1:-11.8,x2:-5,z1:-5.7,z2:-4.9}, // house walls (front handled below)
 {x1:-28,x2:-20,z1:40.5,z2:43.5}, // trader counter only, open stall
+{x1:-10.6,x2:-5.8,z1:-18.2,z2:-10.8},{x1:-19.6,x2:-14.4,z1:-14.6,z2:-11.4},{x1:-22.6,x2:-17.4,z1:-18.4,z2:-16.9}, // bed/table/fireplace
 {x1:7.6,x2:34.4,z1:-24.4,z2:-23.6},{x1:7.6,x2:34.4,z1:7.6,z2:8.4}, // pen north/south
 {x1:33.6,x2:34.4,z1:-24,z2:8},{x1:7.6,x2:8.4,z1:-24,z2:-8},{x1:7.6,x2:8.4,z1:2,z2:8}]; // pen east + west with gate gap z -8..2
-function collide(px,pz,alt=0){const r=.85;for(let bi=0;bi<COLLIDERS.length;bi++){const b=COLLIDERS[bi];if(alt>2.3&&bi>=6)continue;if(alt>10)continue;const cx=clamp(px,b.x1,b.x2),cz=clamp(pz,b.z1,b.z2);let dx=px-cx,dz=pz-cz;const d2=dx*dx+dz*dz;
+const CIRCLE_COLLIDERS=[];
+function collide(px,pz,alt=0,r=.85){for(const c of CIRCLE_COLLIDERS){if(alt>14)break;const dx=px-c.x,dz=pz-c.z,d=Math.hypot(dx,dz),min=c.r+r;if(d<min&&d>1e-4){px=c.x+dx/d*min;pz=c.z+dz/d*min}}for(let bi=0;bi<COLLIDERS.length;bi++){const b=COLLIDERS[bi];if(alt>2.3&&bi>=6)continue;if(alt>10)continue;const cx=clamp(px,b.x1,b.x2),cz=clamp(pz,b.z1,b.z2);let dx=px-cx,dz=pz-cz;const d2=dx*dx+dz*dz;
  if(d2<r*r){if(d2<1e-6){const left=Math.abs(px-b.x1),right=Math.abs(b.x2-px),top=Math.abs(pz-b.z1),bot=Math.abs(b.z2-pz);const m=Math.min(left,right,top,bot);
    if(m===left)px=b.x1-r;else if(m===right)px=b.x2+r;else if(m===top)pz=b.z1-r;else pz=b.z2+r}
   else{const d=Math.sqrt(d2);px=cx+dx/d*r;pz=cz+dz/d*r}}}return[px,pz]}
@@ -4516,17 +4562,26 @@ function animate(now){requestAnimationFrame(animate);const modalOpen=$('modal').
   const inLake=Math.hypot(player.position.x-145,player.position.z-125)<55;if(inLake&&(!mounted||mounted.a.ability!=='swim'))speed*=.45;
   const vx=(f.x*iz+r.x*ix)*speed,vz=(f.z*iz+r.z*ix)*speed;let nx=player.position.x+vx*dt,nz=player.position.z+vz*dt;const rr=Math.hypot(nx,nz);
   if(rr>680){nx*=680/rr;nz*=680/rr} // world edge only — NO invisible walls; egg timer is the gate
-  [nx,nz]=collide(nx,nz,flyY+jumpY);
+  [nx,nz]=collide(nx,nz,flyY+jumpY,mounted?(mounted.g.userData.mountR||1.2):.85);
   player.position.x=nx;player.position.z=nz;
   if(mounted&&mounted.a.ability==='fly'&&keys.Space){flyY=clamp(flyY+20*dt,0,55);grounded=false}else if(mounted&&mounted.a.ability==='fly'&&flyY>0){flyY=clamp(flyY-13*dt,0,55);if(flyY===0)grounded=true}
   if(!grounded&&!(mounted&&mounted.a.ability==='fly'&&flyY>0)){vy-=24*dt;jumpY+=vy*dt;if(jumpY<=0){jumpY=0;vy=0;grounded=true}}
-  const ground=height(nx,nz);player.position.y=ground+flyY+jumpY+(mounted?2.25:0);
+  const ground=height(nx,nz);player.position.y=ground+flyY+jumpY+(mounted?Math.max(.4,(mounted.g.userData.saddleY||2.4)-1.35):0);
   if(len>.08){player.rotation.y=Math.atan2(vx,vz);advanceTut(0)}
-  if(heroMixer){const want=!grounded?(heroActions.jump||heroActions.run):mounted?heroActions.idle:len>.08?(sprint||speed>10?heroActions.run:heroActions.walk):heroActions.idle;
+  if(heroMixer){const want=mounted?heroActions.idle:!grounded?(heroActions.jump||heroActions.run):len>.08?(sprint||speed>10?heroActions.run:heroActions.walk):heroActions.idle;
    if(want&&want!==heroCur){want.reset().fadeIn(.18).play();if(heroCur)heroCur.fadeOut(.18);heroCur=want}
-   if(heroCur)heroCur.timeScale=len>.08?clamp(speed/8,.75,1.6):1;heroMixer.update(dt)}
+   if(heroCur)heroCur.timeScale=len>.08?clamp(speed/8,.75,1.6):1;heroMixer.update(dt);
+   ridePose+=((mounted?1:0)-ridePose)*(1-Math.exp(-10*dt));
+   if(ridePose>.01&&heroBones['upperleg.l']){const rp=ridePose,bob=mounted&&len>.08?Math.sin(t*9)*.05*rp:0;
+    ['l','r'].forEach(sd=>{const sgn=sd==='l'?1:-1;
+     heroBones['upperleg.'+sd].rotation.x-=1.58*rp;heroBones['upperleg.'+sd].rotation.z+=sgn*.42*rp;
+     heroBones['lowerleg.'+sd].rotation.x+=1.45*rp;
+     heroBones['upperarm.'+sd].rotation.x-=.40*rp;heroBones['upperarm.'+sd].rotation.z+=sgn*.18*rp;
+     heroBones['lowerarm.'+sd].rotation.x-=.35*rp});
+    if(heroBones.spine)heroBones.spine.rotation.x+=.16*rp+bob;}}
   if(traderMixer)traderMixer.update(dt);
-  if(mounted){mounted.g.position.set(nx,ground+flyY+jumpY,nz);mounted.g.rotation.y=player.rotation.y;animateAnimal(mounted,t,len>.08?speed:0)}
+  if(mounted){mounted.g.position.set(nx,ground+flyY+jumpY,nz);mounted.g.rotation.y=player.rotation.y;animateAnimal(mounted,t,len>.08?speed:0);
+   const sz=mounted.g.userData.saddleZ||0;player.position.x=nx+Math.sin(player.rotation.y)*sz;player.position.z=nz+Math.cos(player.rotation.y)*sz}
   animalObjs.forEach((o,i)=>{if(o===mounted)return;o.g.position.y=height(o.g.position.x,o.g.position.z)+Math.abs(Math.sin(t*2+o.phase))*.1;o.g.rotation.y=Math.sin(t*.35+o.phase)*.8;animateAnimal(o,t,0)});
   // eggs regen + bob
   spawns.forEach(sp=>{if(sp.egg){sp.egg.position.y=height(sp.x,sp.z)+1.15+Math.sin(t*2.4+sp.x)*.18;sp.egg.rotation.y+=dt}else{sp.timer-=dt;if(sp.timer<=0)spawnEgg(sp)}});
@@ -4546,16 +4601,19 @@ function animate(now){requestAnimationFrame(animate);const modalOpen=$('modal').
   $('zone').textContent=biome(player.position.x,player.position.z)[0]+' • '+Math.round(Math.hypot(player.position.x,player.position.z))+'m from home';
   if(!window.__hudT||now-__hudT>160){window.__hudT=now;updateHUD();drawRadar()}
  }
- camDistCur+=( (mounted?Math.max(camDistT,18):camDistT)-camDistCur)*(1-Math.exp(-6*dt));const camDist=camDistCur;
+ const inHouse=player.position.x>-23&&player.position.x<-5&&player.position.z>-19&&player.position.z<-5&&!mounted;
+ let wantDist=mounted?Math.max(camDistT,12+(mounted.g.userData.mountH||3)*1.9):camDistT;if(inHouse)wantDist=Math.min(wantDist,9.5);
+ camDistCur+=(wantDist-camDistCur)*(1-Math.exp(-6*dt));const camDist=camDistCur;
  const target=new THREE.Vector3(player.position.x+Math.sin(camYaw)*Math.cos(camPitch)*camDist,player.position.y+Math.sin(camPitch)*camDist+2.4,player.position.z+Math.cos(camYaw)*Math.cos(camPitch)*camDist);
  target.y=Math.max(target.y,height(target.x,target.z)+.7); // low AAA angle, never under terrain
+ if(inHouse){target.x=clamp(target.x,-22,-6);target.z=clamp(target.z,-18,-6);target.y=clamp(target.y,1.2,7.4)}
  if(!playing){camera.position.set(30,18,42);camera.lookAt(8,2,-8)}else{camera.position.lerp(target,1-Math.exp(-9*dt));
-  const lookT=new THREE.Vector3(player.position.x,player.position.y+2.5,player.position.z);camLook.lerp(lookT,1-Math.exp(-14*dt));camera.lookAt(camLook)}
+  const lookT=new THREE.Vector3(player.position.x,player.position.y+(mounted?2.9:2.5),player.position.z);camLook.lerp(lookT,1-Math.exp(-14*dt));camera.lookAt(camLook)}
  renderer.render(scene,camera)}
 requestAnimationFrame(animate);
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 $('play').onclick=()=>{playing=true;document.body.classList.add('playing');$('menu').style.display='none';camYaw=camYawT=0;camera.position.set(player.position.x,10,player.position.z+15);showTut();syncNests();updateHUD();toast('🥚 Welcome home!<br><span style="font-size:.55em">House, trader, pen + 5 nests are here</span>')};
-syncNests();updateHUD();showTut();
+applyPen();syncNests();updateHUD();showTut();
 window.__WB={get state(){return{playing,pos:[player.position.x,player.position.y,player.position.z],eggs:S.eggs,nests:S.nests,animals:S.animals,coins:S.coins,mounted:mounted?.a.name||null,nearest:nearestEgg().d,spawnEggs:spawns.filter(s=>s.egg).length}},setKey:(k,v)=>keys[k]=v,teleport:(x,z)=>{player.position.x=x;player.position.z=z},giveEgg:r=>{S.eggs[r]++;save();updateHUD()},placeEgg,interact,toggleRide,ping,context:()=>context()?.type,hatchNow:i=>{if(S.nests[i]){S.nests[i].remain=0;S.nests[i].ready=true}},start:()=>$('play').click(),spawns:()=>spawns.filter(s=>s.egg).map(s=>[s.x,s.z,s.rarity]),
  get eggTimers(){return eggTimers.map(e=>({rarity:e.rarity,remain:e.remain,total:e.total,dist:e.dist}))},
  get cam(){return{yaw:camYaw,pitch:camPitch,pitchT:camPitchT,pos:camera.position.toArray(),drag,dragBtn}},
@@ -4563,5 +4621,5 @@ window.__WB={get state(){return{playing,pos:[player.position.x,player.position.y
  giveAnimal:(name)=>{for(const r in SPECIES){const sp=SPECIES[r].find(x=>x[0]===name);if(sp){S.animals.push({name:sp[0],speed:sp[1],ability:sp[2],icon:sp[3],color:sp[4],rarity:r});rebuildAnimals();save();return r}}return null},
  clearAnimals:()=>{S.animals=[];mounted=null;rebuildAnimals();save()},
  setEggTimer:(r,remain,dist)=>{eggTimers=[{rarity:r,remain,total:RETURN_TIME[r],dist:dist||300,sp:spawns[0]}]},
- get heroReady(){return !!player.userData.realHero},get doorAngle(){return window.__houseDoor?__houseDoor.rotation.y:0},get modelsReady(){return modelsReady},get modelFiles(){return Object.keys(gltfCache)},returnTimes:RETURN_TIME,zones:zones.map(z=>z.r)};
+ get heroReady(){return !!player.userData.realHero},get ridePose(){return ridePose},get saddleY(){return mounted?mounted.g.userData.saddleY:null},get nestCap(){return nestCap()},get penLv(){return S.up.pen},giveCoins:n=>{S.coins+=n;save()},get inHouse(){return player.position.x>-23&&player.position.x<-5&&player.position.z>-19&&player.position.z<-5},get camDist(){return camDistCur},traderGround:()=>height(-24,42),indexBtn:()=>{const b=$('btnIndex');return b?{visible:getComputedStyle(b).display!=='none',text:b.textContent}:null},get doorAngle(){return window.__houseDoor?__houseDoor.rotation.y:0},get modelsReady(){return modelsReady},get modelFiles(){return Object.keys(gltfCache)},returnTimes:RETURN_TIME,zones:zones.map(z=>z.r)};
 </script></body></html>
