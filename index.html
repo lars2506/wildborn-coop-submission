@@ -52,7 +52,7 @@ body.menu-open .hud,body.menu-open #actions{display:none!important}
 <div class="hud" id="toast"></div><div class="hud" id="tutorial" style="display:none"></div>
 <div class="hud" id="barWrap"><span id="barLabel">Trust</span><div id="bar"><div id="fill"></div></div></div>
 <div class="hud" id="prompt">Explore!<small>WASD move • Drag camera • F feed • R ride • Space jump</small></div>
-<div class="hud" id="speed"><b id="kmh">0</b><span>KM/H</span></div>
+<div class="hud" id="objective" style="left:50%;bottom:176px;transform:translateX(-50%);background:rgba(255,183,3,.92);color:#231300;border-radius:999px;padding:7px 14px;font-weight:1000;display:none"></div><div class="hud" id="speed"><b id="kmh">0</b><span>KM/H</span></div>
 <canvas class="hud" id="map" width="236" height="236"></canvas>
 <div class="hud" id="joy"><div id="stick"></div></div>
 <div class="hud" id="actions"><button class="round" id="bFeed" title="Feed">🫐</button><button class="round" id="bRide" title="Ride">🐎</button><button class="round" id="bJump" title="Jump">⬆</button><button class="round" id="bUse" title="Use / Pen / Trader (E)">✋</button><button class="round" id="bColl" title="Collection">🐾</button><button class="round" id="bHelp" title="Tutorial">?</button></div>
@@ -76,7 +76,7 @@ body.menu-open .hud,body.menu-open #actions{display:none!important}
 // ---------- Save ----------
 const SAVE_KEY='wildborn3d_v1';
 let S={berries:6,coins:0,xp:0,quest:0,pets:[],seen:{},tutorial:0,upgrades:{}};
-try{const raw=localStorage.getItem(SAVE_KEY);if(raw)S=Object.assign(S,JSON.parse(raw));}catch(e){} S.upgrades=S.upgrades||{};
+try{const raw=localStorage.getItem(SAVE_KEY);if(raw)S=Object.assign(S,JSON.parse(raw));}catch(e){} S.upgrades=S.upgrades||{};S.penned=S.penned||[];if(!S.tutorial&&(S.quest>0||S.pets.length))S.tutorial=7;
 function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(S));}catch(e){} updateHUD();}
 // ---------- Data: 48 archetypes x 48 variants = 2,304 ----------
 const ZONES=[
@@ -115,6 +115,7 @@ ZONES.forEach((z,i)=>{const inner=i?ZONES[i-1].r:0;const g=new THREE.Mesh(new TH
  if(i){const wall=new THREE.Mesh(new THREE.CylinderGeometry(inner,inner,26,72,1,true),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.13,side:THREE.DoubleSide,depthWrite:false}));wall.position.y=13;scene.add(wall);}});
 const base=new THREE.Mesh(new THREE.CircleGeometry(1010,64),M(0x3d6b4f));base.rotation.x=-Math.PI/2;base.position.y=-.15;base.receiveShadow=true;scene.add(base);
 // Scatter nature
+const PEN={x:23,z:19,r:13}, TRADER={x:-21,z:15};const nearHub=(x,z)=>Math.hypot(x-PEN.x,z-PEN.z)<17||Math.hypot(x-TRADER.x,z-TRADER.z)<10;
 const bushes=[];
 function tree(x,z,s,zone){const g=new THREE.Group();g.position.set(x,0,z);
  if(zone===2){g.add(mesh('cyl',0x2a9d57,0,1.6*s,0,.7*s,3.2*s,.7*s));g.add(mesh('cyl',0x2a9d57,.8*s,2.2*s,0,.45*s,1.6*s,.45*s));}
@@ -123,9 +124,9 @@ function tree(x,z,s,zone){const g=new THREE.Group();g.position.set(x,0,z);
   g.add(mesh('cone',leaf,0,3.6*s,0,2.6*s,4.6*s,2.6*s));g.add(mesh('cone',leaf,0,5.4*s,0,1.8*s,3.4*s,1.8*s));}
  g.traverse(o=>o.castShadow=false);scene.add(g);}
 for(let i=0;i<420;i++){const a=rand(0,Math.PI*2),r=18+Math.pow(Math.random(),.75)*940,x=Math.cos(a)*r,z=Math.sin(a)*r;
- const zone=ZONES.findIndex(zz=>r<zz.r);if(Math.random()<.72)tree(x,z,rand(.8,1.7),zone);
+ const zone=ZONES.findIndex(zz=>r<zz.r);if(nearHub(x,z))continue;if(Math.random()<.72)tree(x,z,rand(.8,1.7),zone);
  else{const rock=mesh('sph',zone===4?0x9d4edd:0x8d99ae,x,.35,z,rand(1,2.6),rand(.7,1.5),rand(1,2.4));rock.rotation.y=rand(0,3);rock.castShadow=false;scene.add(rock);}}
-for(let i=0;i<160;i++){const a=rand(0,Math.PI*2),r=rand(12,900),x=Math.cos(a)*r,z=Math.sin(a)*r;const g=new THREE.Group();g.position.set(x,0,z);
+for(let i=0;i<160;i++){const a=rand(0,Math.PI*2),r=rand(12,900),x=Math.cos(a)*r,z=Math.sin(a)*r;if(nearHub(x,z))continue;const g=new THREE.Group();g.position.set(x,0,z);
  g.add(mesh('sph',0x2d9d5f,0,.55,0,1.5,1.1,1.5));for(let j=0;j<6;j++)g.add(mesh('sph',0xff5d8f,rand(-.6,.6),rand(.7,1.15),rand(-.6,.6),.22,.22,.22));
  g.userData.berries=3;g.traverse(o=>o.castShadow=false);scene.add(g);bushes.push(g);}
 for(let i=0;i<260;i++){const a=rand(0,Math.PI*2),r=rand(8,950);scene.add(mesh('sph',pick([0xffd60a,0xff70a6,0xffffff,0xc77dff]),Math.cos(a)*r,.18,Math.sin(a)*r,.28,.28,.28));}
@@ -137,11 +138,11 @@ const clouds=[];for(let i=0;i<36;i++){const g=new THREE.Group();g.position.set(r
 const lake=new THREE.Mesh(new THREE.CircleGeometry(34,36),new THREE.MeshLambertMaterial({color:0x3db7e8,transparent:true,opacity:.85}));lake.rotation.x=-Math.PI/2;lake.position.set(-62,.03,58);scene.add(lake);
 
 // ---------- Home pen + Trader (visible home base near spawn) ----------
-const PEN={x:22,z:-18,r:13}, TRADER={x:-20,z:-15};
-function sign(text,x,y,z,color='#ffd60a'){const cv=document.createElement('canvas');cv.width=512;cv.height=128;const g=cv.getContext('2d');g.fillStyle='rgba(7,24,34,.88)';g.beginPath();g.roundRect(6,18,500,92,28);g.fill();g.strokeStyle=color;g.lineWidth=6;g.stroke();g.fillStyle='#fff';g.font='900 44px system-ui';g.textAlign='center';g.fillText(text,256,78);const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cv),transparent:true,depthTest:false}));sp.position.set(x,y,z);sp.scale.set(8.5,2.1,1);scene.add(sp);return sp;}
+
+function sign(text,x,y,z,color='#ffd60a'){const cv=document.createElement('canvas');cv.width=512;cv.height=128;const g=cv.getContext('2d');g.fillStyle='rgba(7,24,34,.88)';g.beginPath();g.roundRect(6,18,500,92,28);g.fill();g.strokeStyle=color;g.lineWidth=6;g.stroke();g.fillStyle='#fff';g.font='900 44px system-ui';g.textAlign='center';g.fillText(text,256,78);const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cv),transparent:true,depthTest:true}));sp.position.set(x,y,z);sp.scale.set(8.5,2.1,1);scene.add(sp);return sp;}
 { // pen: dirt circle, fence posts+rails, gate gap facing spawn, hay, trough, tree shade
  const dirt=new THREE.Mesh(new THREE.CircleGeometry(PEN.r,40),M(0xb08954));dirt.rotation.x=-Math.PI/2;dirt.position.set(PEN.x,.02,PEN.z);dirt.receiveShadow=true;scene.add(dirt);
- for(let i=0;i<28;i++){const a=i/28*Math.PI*2;if(Math.abs(((a-Math.PI*0.78+Math.PI*3)%(Math.PI*2))-Math.PI)<.22)continue; // gate gap
+ for(let i=0;i<28;i++){const a=i/28*Math.PI*2;const gateA=Math.atan2(-PEN.z,-PEN.x);let gd=Math.abs(((a-gateA+Math.PI*3)%(Math.PI*2))-Math.PI);if(gd<.24)continue; // gate gap
   const x=PEN.x+Math.cos(a)*PEN.r,z=PEN.z+Math.sin(a)*PEN.r;scene.add(mesh('cyl',0x7f5539,x,1,z,.22,2,.22));
   const a2=(i+1)/28*Math.PI*2,x2=PEN.x+Math.cos(a2)*PEN.r,z2=PEN.z+Math.sin(a2)*PEN.r;
   [0.75,1.45].forEach(y=>{const rail=mesh('box',0x9c6644,(x+x2)/2,y,(z+z2)/2,.16,.16,Math.hypot(x2-x,z2-z));rail.rotation.y=Math.atan2(x2-x,z2-z);scene.add(rail);});}
@@ -235,9 +236,9 @@ for(let i=0;i<70;i++){const a=rand(0,Math.PI*2),d=rand(14,125);player.position.s
  creatures.push({id:uid++,sp,...built,trust:0,need:3,tamed:false,dir:rand(0,6.28),timer:rand(1,4),phase:rand(0,9),hop:0});}
 // Restore tamed followers (best 3 shown in world)
 function penSpot(i){const a=i*2.399,r=3+(i%4)*2.2;return[PEN.x+Math.cos(a)*r,PEN.z+Math.sin(a)*r];}
-function restorePets(){S.pets.slice(-14).forEach((p,i)=>{const a=A[p.idx];if(!a)return;const built=buildAnimal(a[4],p.color,p.scale);const[x,z]=penSpot(i);
- built.group.position.set(x,0,z);scene.add(built.group);
- creatures.push({id:uid++,sp:{...p,base:a[0],kind:a[4],zone:a[1]},...built,trust:99,need:1,tamed:true,inPen:true,dir:rand(0,6.28),timer:rand(1,3),phase:i,hop:0});});}
+function restorePets(){const list=S.pets.filter(p=>S.penned.includes(p.name)).slice(-12);const follower=S.pets.find(p=>!S.penned.includes(p.name));if(follower)list.push(follower);list.forEach((p,i)=>{const inPen=S.penned.includes(p.name);const a=A[p.idx];if(!a)return;const built=buildAnimal(a[4],p.color,p.scale);const[x,z]=penSpot(i);
+ built.group.position.set(inPen?x:4,0,inPen?z:-4);scene.add(built.group);
+ creatures.push({id:uid++,sp:{...p,base:a[0],kind:a[4],zone:a[1]},...built,trust:99,need:1,tamed:true,inPen,dir:rand(0,6.28),timer:rand(1,3),phase:i,hop:0});});}
 restorePets();
 // Guaranteed first friends near spawn (first tame <60s)
 [[3,6,6],[5,-6,9],[0,9,-4]].forEach(([idx,x,z])=>{const a=A[idx];const built=buildAnimal(a[4],a[5],a[3]);
@@ -265,7 +266,10 @@ function toast(txt,ms=2200){const t=$('toast');t.innerHTML=txt;t.classList.add('
 function bestSpeed(){return S.pets.reduce((m,p)=>Math.max(m,p.speed),0);}
 function updateHUD(){$('berries').textContent=S.berries;$('coins').textContent=S.coins;$('coll').textContent=S.pets.length;
  $('level').textContent=1+Math.floor(S.xp/300);const q=QUESTS[Math.min(S.quest,QUESTS.length-1)];
- $('quest').innerHTML=q[0]+'<small>'+q[1]+' • Reward 🪙'+q[2]+'</small>';}
+ if(S.quest>=QUESTS.length){$('quest').innerHTML='🏆 Wildborn Master<small>Free roam • Variants '+Object.keys(S.seen).length+'/2,304 • Best speed '+bestSpeed()+'</small>';return;}
+ const prog=S.quest===3?'Pets '+S.pets.length+'/5 • ':S.quest===2?'Needs 14+ • Best '+bestSpeed()+' • ':S.quest===4?'Needs 20+ • Best '+bestSpeed()+' • ':S.quest===6?'Needs 44+ • Best '+bestSpeed()+' • ':'';
+ $('quest').innerHTML='QUEST '+(S.quest+1)+'/'+QUESTS.length+' • '+q[0].replace('🎯 ','')+'<small>'+q[1]+'<br>'+prog+'Reward 🪙'+q[2]+'</small>';}
+function evaluateQuests(){let guard=0;while(guard++<8){const before=S.quest;if(S.pets.length>=1)completeQuest(0);if(S.quest>=2&&zoneIdx>=1)completeQuest(2);if(S.pets.length>=5)completeQuest(3);if(zoneIdx>=2)completeQuest(4);if(S.pets.some(p=>['unicorn','pegasus','griffin','phoenix','dragon'].includes(A[p.idx][4])))completeQuest(5);if(zoneIdx>=5)completeQuest(6);if(S.quest===before)break;}}
 function completeQuest(i){if(S.quest!==i)return;const q=QUESTS[i];S.coins+=q[2];S.xp+=120;S.quest++;sfx.quest();
  toast('🎉 Quest complete!<br><span style="font-size:.55em">+🪙 '+q[2]+' &nbsp;•&nbsp; Next: '+QUESTS[Math.min(S.quest,QUESTS.length-1)][0].replace('🎯 ','')+'</span>',3000);save();}
 function nearest(maxD,tamedOnly){let best=null,bd=maxD;for(const c of creatures){if(tamedOnly&&!c.tamed)continue;if(c===riding)continue;
@@ -285,24 +289,24 @@ function showTutorial(){const el=$('tutorial');if(S.tutorial>=TUT.length){el.sty
 function advanceTut(step){if(step&&TUT[S.tutorial]&&TUT[S.tutorial][2]!==step)return;S.tutorial=Math.min(TUT.length,S.tutorial+1);save();showTutorial();
  if(S.tutorial>=TUT.length)toast('🌿 Tutorial done — explore!<br><span style="font-size:.5em">Quest is top-left. Press ? anytime to replay tutorial.</span>',2600);}
 // ---------- Trader shop ----------
-function openShop(){clearInput();const p=$('panel');p.style.display='block';$('panelTitle').textContent='🪙 Trader';
+function openShop(){clearInput();advanceTut('trader');const p=$('panel');p.style.display='block';$('panelTitle').textContent='🪙 Trader';
  $('dex').textContent='“Berries, saddles, boots — fair prices, friend!”  You have 🪙'+S.coins+' • 🫐'+S.berries;
  const item=(id,icon,name,desc,price,owned)=>'<div class="shopitem"><div>'+icon+' '+name+'<small>'+desc+'</small></div><button data-shop="'+id+'">'+(owned?'Owned ✓':'🪙 '+price)+'</button></div>';
- $('pets').innerHTML=item('berries','🫐','10 Berries','Food for taming',30)+item('sell','💰','Sell 5 Berries','Trader pays you 🪙20','+20')
+ $('pets').innerHTML=item('berries','🫐','10 Berries','Food for taming',30)+item('sell','💰','Sell 5 Berries','Trader pays you 🪙10','+10')
   +item('saddle','🐎','Swift Saddle','Mounts +15% speed forever',300,S.upgrades.saddle)
   +item('boots','🥾','Trail Boots','You run +25% faster forever',200,S.upgrades.boots)
-  +item('pack','🎒','Berry Pack','+25 berries right now',70);
+  +item('pack','🎒','Berry Pack','+25 berries right now',65);
  p.querySelectorAll('button[data-shop]').forEach(b=>b.onclick=()=>buy(b.dataset.shop));}
 function buy(id){const pay=n=>{if(S.coins<n){toast('🪙 Not enough coins<br><span style="font-size:.55em">Do quests, tame animals, or sell berries</span>',2000);sfx.deny();return false;}S.coins-=n;return true;};
- if(id==='berries'&&pay(30))S.berries+=10;else if(id==='sell'){if(S.berries<5){toast('🫐 Need 5 berries to sell',1600);sfx.deny();return;}S.berries-=5;S.coins+=20;}
- else if(id==='pack'&&pay(70))S.berries+=25;
+ if(id==='berries'&&pay(30))S.berries+=10;else if(id==='sell'){if(S.berries<5){toast('🫐 Need 5 berries to sell',1600);sfx.deny();return;}S.berries-=5;S.coins+=10;}
+ else if(id==='pack'&&pay(65))S.berries+=25;
  else if(id==='saddle'&&!S.upgrades.saddle&&pay(300))S.upgrades.saddle=1;
  else if(id==='boots'&&!S.upgrades.boots&&pay(200))S.upgrades.boots=1;else return;
  sfx.coin();save();openShop();advanceTut('trader');}
 // ---------- Pen deposit / interact ----------
 function depositToPen(){let c=riding;if(c){riding=null;playerY=0;}else{const n=nearest(10,true);c=n&&n.c;}
  if(!c){toast('🏠 Bring a tamed friend here<br><span style="font-size:.55em">Ride or lead one to the pen, then press E</span>',2200);return;}
- const i=creatures.filter(x=>x.inPen).length;const[x,z]=penSpot(i);c.inPen=true;c.group.position.set(x,0,z);c.group.scale.setScalar(c.sp.scale);
+ const i=creatures.filter(x=>x.inPen).length;const[x,z]=penSpot(i);c.inPen=true;if(!S.penned.includes(c.sp.name))S.penned.push(c.sp.name);c.group.position.set(x,0,z);c.group.scale.setScalar(c.sp.scale);
  burst(c.group.position.clone().add(new THREE.Vector3(0,2,0)),0xffd60a,24,5,.18);sfx.tame();
  toast('🏠 '+c.sp.name+' is home in the pen!<br><span style="font-size:.55em">Press R near any pen friend to ride / swap</span>',2800);advanceTut('pen');save();}
 function interact(){if(!playing)return;
@@ -321,14 +325,14 @@ function feed(){if(!playing||riding)return;const n=nearest(7,false);if(!n||n.c.t
   burst(c.group.position.clone().add(new THREE.Vector3(0,2,0)),0xff5d8f,24,5,.18);sfx.tame();
   toast('💗 TAMED!<br>'+c.sp.name+'<br><span style="font-size:.5em">'+c.sp.rarity+' • Speed '+c.sp.speed+' • Press R to ride!</span>',3200);
   setTimeout(()=>$('barWrap').style.display='none',1600);
-  c.inPen=false;completeQuest(0);advanceTut('feed');if(S.pets.length>=5)completeQuest(3);
-  if(['unicorn','pegasus','griffin','phoenix','dragon'].includes(c.sp.kind))completeQuest(5);
+  c.inPen=false;advanceTut('feed');evaluateQuests();
+  evaluateQuests();
  }save();}
 function toggleRide(){if(!playing)return;
  if(riding){riding.group.scale.setScalar(riding.sp.scale);riding=null;playerY=0;toast('👋 Dismounted',1100);return;}
  const n=nearest(8,true);if(!n){toast('🐾 No tamed friend nearby<br><span style="font-size:.55em">Feed a wild animal to tame it first</span>',2000);sfx.deny();return;}
  riding=n.c;riding.group.scale.setScalar(Math.max(riding.sp.scale,1.05));burst(player.position.clone().add(new THREE.Vector3(0,1.5,0)),0xffffff,16,3,.16);sfx.jump();
- riding.inPen=false;toast('🐎 Riding '+riding.sp.name+'!<br><span style="font-size:.55em">Speed '+riding.sp.speed+' — Shift = dash, Space = jump</span>',2400);completeQuest(1);advanceTut('ride');}
+ riding.inPen=false;S.penned=S.penned.filter(n=>n!==riding.sp.name);save();toast('🐎 Riding '+riding.sp.name+'!<br><span style="font-size:.55em">Speed '+riding.sp.speed+' — Shift = dash, Space = jump</span>',2400);completeQuest(1);advanceTut('ride');}
 function jump(){if(grounded&&playing){velY=riding?9:7.5;grounded=false;sfx.jump();}}
 // Collection panel
 function clearInput(){for(const k in keys)keys[k]=false;joyVec={x:0,y:0};}
@@ -339,7 +343,7 @@ function openPanel(){clearInput();const p=$('panel');p.style.display='block';$('
   :'<p>No friends yet. Feed a bunny, pony or fox in the meadow! 🫐</p>';
  p.querySelectorAll('button[data-pet]').forEach(b=>b.onclick=()=>{const c=creatures.find(x=>x.tamed&&x.sp.name===b.dataset.pet);
   if(c){c.inPen=false;c.group.position.set(player.position.x+3,0,player.position.z+3);p.style.display='none';if(riding)toggleRide();toggleRide();}
-  else toast('🐾 That friend is resting — tame or find it in the wild',2000);});}
+  else{const pet=S.pets.find(x=>x.name===b.dataset.pet);const a=A[pet.idx];const built=buildAnimal(a[4],pet.color,pet.scale);built.group.position.set(player.position.x+3,0,player.position.z+3);scene.add(built.group);creatures.push({id:uid++,sp:{...pet,base:a[0],kind:a[4],zone:a[1]},...built,trust:99,need:1,tamed:true,inPen:false,dir:0,timer:2,phase:0,hop:0});S.penned=S.penned.filter(n=>n!==pet.name);p.style.display='none';if(riding)toggleRide();toggleRide();}});}
 $('bColl').onclick=openPanel;$('closePanel').onclick=()=>$('panel').style.display='none';
 $('bFeed').onclick=feed;$('bRide').onclick=toggleRide;$('bJump').onclick=jump;$('bUse').onclick=interact;$('bHelp').onclick=()=>{S.tutorial=0;save();showTutorial();};
 addEventListener('keydown',e=>{if(e.repeat)return;keys[e.code]=true;if(e.code==='KeyF')feed();if(e.code==='KeyR')toggleRide();if(e.code==='Space'){e.preventDefault();jump();}
@@ -360,11 +364,14 @@ const joyEnd=()=>{joyId=null;joyVec={x:0,y:0};stick.style.left='34px';stick.styl
 joy.addEventListener('pointerup',joyEnd);joy.addEventListener('pointercancel',joyEnd);
 // Minimap
 const map=$('map').getContext('2d');
-function drawMap(){map.clearRect(0,0,236,236);const cx=118,cy=118,sc=112/980;
- for(let i=ZONES.length-1;i>=0;i--){map.beginPath();map.arc(cx,cy,ZONES[i].r*sc,0,7);map.fillStyle='#'+new THREE.Color(ZONES[i].ground).getHexString();map.fill();}
- map.fillStyle='#fff';creatures.forEach(c=>{if(c.tamed)return;map.beginPath();map.arc(cx+c.group.position.x*sc,cy+c.group.position.z*sc,2.4,0,7);map.fill();});
- map.fillStyle='#ffd60a';map.strokeStyle='#000';map.beginPath();map.arc(cx+player.position.x*sc,cy+player.position.z*sc,6,0,7);map.fill();map.stroke();
- map.font='bold 15px sans-serif';map.fillText('🏠',cx+PEN.x*sc-8,cy+PEN.z*sc+6);map.fillText('🪙',cx+TRADER.x*sc-8,cy+TRADER.z*sc+6);map.fillStyle='#fff';map.font='bold 17px sans-serif';map.fillText('N',cx-6,20);}
+function drawMap(){map.clearRect(0,0,236,236);const cx=118,cy=118,sc=112/160;
+ for(let i=ZONES.length-1;i>=0;i--){map.beginPath();map.arc(cx-player.position.x*sc,cy-player.position.z*sc,ZONES[i].r*sc,0,7);map.fillStyle='#'+new THREE.Color(ZONES[i].ground).getHexString();map.fill();}
+ const dot=(x,z,c,r)=>{const dx=cx+(x-player.position.x)*sc,dy=cy+(z-player.position.z)*sc;if(Math.hypot(dx-cx,dy-cy)>112)return;map.fillStyle=c;map.beginPath();map.arc(dx,dy,r,0,7);map.fill();};
+ creatures.forEach(c=>dot(c.group.position.x,c.group.position.z,c.tamed?'#ff5d8f':'#ffffff',c.tamed?4:2.6));
+ map.font='bold 20px sans-serif';map.fillText('🏠',cx+(PEN.x-player.position.x)*sc-10,cy+(PEN.z-player.position.z)*sc+7);
+ map.fillText('🪙',cx+(TRADER.x-player.position.x)*sc-10,cy+(TRADER.z-player.position.z)*sc+7);
+ map.save();map.translate(cx,cy);map.rotate(Math.atan2(Math.sin(heading),Math.cos(heading))+Math.PI);map.fillStyle='#ffd60a';map.strokeStyle='#000';map.beginPath();map.moveTo(0,-9);map.lineTo(6,7);map.lineTo(-6,7);map.closePath();map.fill();map.stroke();map.restore();
+ map.fillStyle='#fff';map.font='bold 17px sans-serif';map.fillText('N',cx-6,20);}
 // ---------- Main loop ----------
 const clock=new THREE.Clock();let spawnT=0,mapT=0,berryMsgT=0;
 function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.1);const t=clock.elapsedTime;
@@ -387,7 +394,7 @@ function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDel
   const nd=Math.hypot(nx,nz),curD=Math.hypot(player.position.x,player.position.z);
   // Wind-wall gating: entering a new zone needs mount speed
   const nzIdx=ZONES.findIndex(z=>nd<z.r);const req=nzIdx>0?ZONES[nzIdx].req:0;
-  const mountSpeed=riding?riding.sp.speed:0;
+  const mountSpeed=riding?Math.round(riding.sp.speed*(S.upgrades.saddle?1.15:1)):0;
   if(nd>curD&&mountSpeed<req){ // blocked, slide along wall
    const maxR=ZONES[nzIdx-1].r-1.5;const ang=Math.atan2(nz,nx);nx=Math.cos(ang)*maxR;nz=Math.sin(ang)*maxR;
    if(t-berryMsgT>2.5){berryMsgT=t;sfx.deny();toast('🌬️ WIND WALL!<br><span style="font-size:.55em">'+ZONES[nzIdx].name+' needs a mount with '+req+'+ speed. '+(riding?'Your mount: '+mountSpeed:'Tame & ride a faster animal!')+'</span>',2600);
@@ -419,7 +426,7 @@ function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDel
   else if(!c.tamed&&d<6&&moving&&!riding){c.dir=Math.atan2(p.x-player.position.x,p.z-player.position.z);sp=7;} // shy!
   else if(c.timer>1.2)sp=2.2;
   if(sp){p.x+=Math.sin(c.dir)*sp*dt;p.z+=Math.cos(c.dir)*sp*dt;const dd=Math.hypot(p.x,p.z);if(dd>968){p.x*=968/dd;p.z*=968/dd;c.dir+=Math.PI;}
-   c.group.rotation.y=c.dir;c.legs.forEach((l,i)=>l.rotation.x=Math.sin(t*9+c.phase+(i%2)*Math.PI)*.7);}
+   c.group.rotation.y=c.dir;c.legs.forEach((l,i)=>l.rotation.x=Math.sin(t*9+c.phase+(i%2)*Math.PI)*.7);if(c.inPen){const pd=Math.hypot(p.x-PEN.x,p.z-PEN.z),max=PEN.r-2;if(pd>max){p.x=PEN.x+(p.x-PEN.x)/pd*max;p.z=PEN.z+(p.z-PEN.z)/pd*max;}}}
   else{c.legs.forEach(l=>l.rotation.x*=.9);c.head.rotation.x=Math.sin(t*1.4+c.phase)*.28+.18;} // graze
   if(c.wings)c.wings.forEach((w,i)=>w.rotation.z=(i?-1:1)*Math.sin(t*3+c.phase)*.35);
   c.tail.rotation.y=Math.sin(t*4+c.phase)*.4;
@@ -456,6 +463,15 @@ function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDel
   else if(n&&n.c.tamed)$('prompt').innerHTML='💗 '+n.c.sp.name+'<small>Press R / 🐎 to ride • Speed '+n.c.sp.speed+'</small>';
   else $('prompt').innerHTML='Explore the '+z.name+'<small>WASD move • Drag camera • F feed • R ride • E pen/trader • C collection</small>';}
  mapT-=dt;if(mapT<=0){mapT=.25;drawMap();}
+ {let target=null,label='';const tutStep=TUT[S.tutorial]&&TUT[S.tutorial][2];
+  if(tutStep==='pen'){target=PEN;label='🏠 Home Pen';}else if(tutStep==='trader'){target=TRADER;label='🪙 Trader';}
+  else if(S.quest===0){const n=nearest(999,false);if(n&&!n.c.tamed){target=n.c.group.position;label='🫐 '+n.c.sp.name;}}
+  else if(S.quest===1){const n=nearest(999,true);if(n){target=n.c.group.position;label='🐎 '+n.c.sp.name;}}
+  const el=$('objective');
+  if(playing&&target){const d=Math.hypot(target.x-player.position.x,target.z-player.position.z);
+   if(d>14){const ang=Math.atan2(target.x-player.position.x,target.z-player.position.z)-camYaw;const arrows=['⬆','⬆','➡','⬇','⬇','⬇','⬅','⬆'];const idx=Math.round(((ang+Math.PI*2)%(Math.PI*2))/(Math.PI/4))%8;
+    el.style.display='block';el.textContent='🎯 '+label+' • '+Math.round(d)+'m '+arrows[idx];}else el.style.display='none';}
+  else el.style.display='none';}
  // Camera: stable damped follow, NO random shake/wobble
  const sprinting=riding&&moving&&(keys.ShiftLeft||keys.ShiftRight);
  const targetFov=58+(sprinting?4:0);camera.fov+=(targetFov-camera.fov)*Math.min(1,dt*2.2);camera.updateProjectionMatrix();
