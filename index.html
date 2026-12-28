@@ -4378,10 +4378,10 @@ function makeAnimal(a){const spec=MODEL_MAP[a.name];const src=spec&&gltfCache[sp
  scene.add(g);return g}
 // environment real models: instanced trees/rocks + houses/towers
 function instancedFromGLB(g,positions,targetH){if(!g)return;g.scene.updateMatrixWorld(true);
+ const whole=new THREE.Box3().setFromObject(g.scene),wholeH=Math.max(whole.max.y-whole.min.y,.001);
  g.scene.traverse(o=>{if(!o.isMesh)return;const geo=o.geometry.clone();geo.applyMatrix4(o.matrixWorld);
-  geo.computeBoundingBox();const bb=geo.boundingBox,h=Math.max(bb.max.y-bb.min.y,.001);
   const im=new THREE.InstancedMesh(geo,brighten(o.material.clone()),positions.length);const d=new THREE.Object3D();
-  positions.forEach((p,i)=>{const sc=targetH*p[2]/h;d.position.set(p[0],height(p[0],p[1])-bb.min.y*sc,p[1]);d.rotation.y=p[3];d.scale.setScalar(sc);d.updateMatrix();im.setMatrixAt(i,d.matrix)});
+  positions.forEach((p,i)=>{const sc=targetH*p[2]/wholeH;d.position.set(p[0],height(p[0],p[1])-whole.min.y*sc-.15,p[1]);d.rotation.set(0,p[3],0);d.scale.setScalar(sc);d.updateMatrix();im.setMatrixAt(i,d.matrix)});
   im.castShadow=true;im.receiveShadow=true;scene.add(im)})}
 function scatter(n,rMin,rMax){const out=[];let guard=0;while(out.length<n&&guard++<n*8){const a=rand(0,6.28),r=rMin+Math.pow(Math.random(),.85)*(rMax-rMin),x=Math.cos(a)*r,z=Math.sin(a)*r;
   if(Math.hypot(x,z)<72||Math.hypot(x-145,z-125)<58)continue;out.push([x,z,rand(.62,1.02),rand(0,6.28)])}return out}
