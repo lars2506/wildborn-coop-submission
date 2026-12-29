@@ -17,8 +17,8 @@ button{border:0;border-radius:999px;padding:12px 20px;font-weight:900;font-size:
 @media(pointer:coarse){#joy{display:block}.touchBtns{display:flex;right:12px;bottom:150px}#stats{font-size:12px;min-width:150px}#quest{display:none}#radar{width:112px;height:112px}.brand{font-size:17px}#tut{bottom:150px}}@media(max-width:700px){#quest{display:none}#stats{top:70px;font-size:12px;min-width:145px;padding:8px}#radar{width:104px;height:104px}#radarWrap{padding:6px}#prompt{bottom:12px;left:12px;transform:none;width:52vw;font-size:13px;padding:8px}#tut{bottom:138px;font-size:13px}#timer{top:70px;min-width:230px}.brand{font-size:16px}}body:not(.playing) .hud{display:none!important}.panel{border-radius:18px;background:linear-gradient(145deg,#132238e6,#2a1c40e6)}
 .bar{height:8px;background:#fff3;border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,#62e6a7,#ffe27a)}
 </style></head><body>
-<div id=menu><div class="card panel"><h1>🥚 WILDBORN</h1><p>Find glowing eggs with your radar. Bring them home, place them in one of <b>5 nests</b>, hatch a random creature of that rarity, then ride it farther into mountains, lakes and magical lands for rarer eggs.</p><button id=play>▶ Play</button><p style="font-weight:900;color:#ffe27a">BUILD prop-2026.12.29g — PROPORTIONS: huge dragon • big polar bear • normal adventurer hero</p><p style="font-size:12px;opacity:.85">Nature: Poly Nature Pack (user-supplied licence, optimised derivatives). Hero: Quaternius Adventurer (CC0, poly.pizza/m/5EGWBMpuXq). Animals: Quaternius & KayKit (CC0); bear: 'Running Brown Bear' by Google Data Arts Team, CC-BY 3.0 (poly.pizza/m/Coppphok4P). Ground texture: ambientCG Grass004 (CC0). Magical add-ons & world by WILDBORN.</p><p class=sub>WASD move • Drag camera • E interact • R ride/dismount • Shift sprint on ground • Space jump/up • Shift/X down while flying • Left/Right-drag camera • Egg pickup starts return timer! • Q radar ping</p></div></div>
-<div id=top class=hud><div class=panel><div class=brand>WILDBORN <span style="font-size:11px;color:#ffe27a">BUILD prop-2026.12.29g</span></div><div class=sub id=zone>Home Meadow</div></div><div class=panel id=clock>☀️ Day</div></div>
+<div id=menu><div class="card panel"><h1>🥚 WILDBORN</h1><p>Find glowing eggs with your radar. Bring them home, place them in one of <b>5 nests</b>, hatch a random creature of that rarity, then ride it farther into mountains, lakes and magical lands for rarer eggs.</p><button id=play>▶ Play</button><p style="font-weight:900;color:#ffe27a">BUILD seat-2026.12.29h — SEATED RIDER: sitting pose all mounts • proper saddle • dragon saddle on back</p><p style="font-size:12px;opacity:.85">Nature: Poly Nature Pack (user-supplied licence, optimised derivatives). Hero: Quaternius Adventurer (CC0, poly.pizza/m/5EGWBMpuXq). Animals: Quaternius & KayKit (CC0); bear: 'Running Brown Bear' by Google Data Arts Team, CC-BY 3.0 (poly.pizza/m/Coppphok4P). Ground texture: ambientCG Grass004 (CC0). Magical add-ons & world by WILDBORN.</p><p class=sub>WASD move • Drag camera • E interact • R ride/dismount • Shift sprint on ground • Space jump/up • Shift/X down while flying • Left/Right-drag camera • Egg pickup starts return timer! • Q radar ping</p></div></div>
+<div id=top class=hud><div class=panel><div class=brand>WILDBORN <span style="font-size:11px;color:#ffe27a">BUILD seat-2026.12.29h</span></div><div class=sub id=zone>Home Meadow</div></div><div class=panel id=clock>☀️ Day</div></div>
 <div id=money class="hud panel" style="top:12px;right:12px;font-size:26px;font-weight:900;color:#ffe27a;padding:10px 18px;z-index:30">🪙 0</div><div id=timer class="hud panel"></div><div id=stats class="hud panel"></div><div id=quest class="hud panel"></div>
 <div id=tut class="hud panel"></div><div id=prompt class="hud panel"></div><div id=toast class=hud></div>
 <div id=radarWrap class="hud panel"><canvas id=radar width=300 height=300></canvas><div id=radarText>📡 Radar</div></div>
@@ -4414,13 +4414,16 @@ function addEyes(parent,targetH,name,anchor,root){
   mesh(new THREE.SphereGeometry(targetH*.005,8,6),new THREE.MeshBasicMaterial({color:0xffffff}),targetH*.006,targetH*.008,targetH*.008,eg);
   parent.add(eg);eyes.push(eg)});
  if(root)root.userData.eyes=eyes;return eyes}
-function saddleOn(g,targetH,seatY,saddleZ,rarity){targetH=clamp(targetH,2.6,3.6);
- const blanketCol=rarity==='legendary'?0x7b3fd4:rarity==='epic'?0x9e3d5a:0x2f6db3;
- const blanket=mesh(new THREE.SphereGeometry(targetH*.145,16,12),MAT(blanketCol,.95,0,'furShort'),0,seatY-targetH*.015,saddleZ,g);blanket.scale.set(.92,.30,1.18);
- const saddle=mesh(new THREE.SphereGeometry(targetH*.105,16,12),MAT(0x9a6a38,.72,0,'wood'),0,seatY+targetH*.03,saddleZ,g);saddle.scale.set(.92,.36,1.15);
- const pom=mesh(new THREE.SphereGeometry(targetH*.038,12,10),MAT(0x6e4520,.65,0,'wood'),0,seatY+targetH*.075,saddleZ+targetH*.115,g);
- const can=mesh(new THREE.SphereGeometry(targetH*.044,12,10),MAT(0x6e4520,.65,0,'wood'),0,seatY+targetH*.08,saddleZ-targetH*.115,g);
- g.userData.backY=seatY;g.userData.saddleY=seatY+targetH*.07;g.userData.saddleZ=saddleZ;g.userData.mountH=targetH;g.userData.mountR=Math.max(1.1,targetH*.34)}
+function buildSaddle(g,seatY,saddleZ,rarity){const blanketCol=rarity==='legendary'?0x7b3fd4:rarity==='epic'?0x9e3d5a:0x2f6db3;
+ const blanket=mesh(new THREE.SphereGeometry(.78,18,12),MAT(blanketCol,.95,0,'furShort'),0,seatY+.02,saddleZ,g);blanket.scale.set(.98,.22,1.22);
+ [-1,1].forEach(sd=>{const flap=mesh(new THREE.BoxGeometry(.14,.52,1.35),MAT(blanketCol,.95,0,'furShort'),sd*.74,seatY-.18,saddleZ,g);flap.rotation.z=sd*.18;
+  const stir=mesh(new THREE.BoxGeometry(.10,.62,.16),MAT(0x54331a,.85),sd*.86,seatY-.42,saddleZ+.08,g);stir.rotation.z=sd*.10});
+ const seat=mesh(new THREE.SphereGeometry(.56,18,12),MAT(0x8a5a2e,.68,0,'wood'),0,seatY+.16,saddleZ,g);seat.scale.set(.95,.44,1.22);
+ const pommel=mesh(new THREE.SphereGeometry(.17,12,10),MAT(0x6e4520,.62,0,'wood'),0,seatY+.34,saddleZ+.58,g);pommel.scale.set(1.15,.85,.8);
+ const cantle=mesh(new THREE.SphereGeometry(.20,12,10),MAT(0x6e4520,.62,0,'wood'),0,seatY+.36,saddleZ-.58,g);cantle.scale.set(1.35,.9,.65);
+ const strap=mesh(new THREE.TorusGeometry(.86,.045,8,28),MAT(0x54331a,.85),0,seatY-.55,saddleZ,g);strap.rotation.y=Math.PI/2;strap.scale.set(1,1.05,1);
+ return seatY+.30}
+function saddleOn(g,targetH,seatY,saddleZ,rarity){g.userData.backY=seatY;g.userData.saddleY=buildSaddle(g,seatY,saddleZ,rarity);g.userData.saddleZ=saddleZ;g.userData.mountH=targetH;g.userData.mountR=Math.max(1.1,targetH*.34)}
 function buildPhoenix(a){
  const g=new THREE.Group();g.rotation.order='YXZ';const H=3.6;
  const feather=new THREE.MeshStandardMaterial({map:realCoatTex('feather-phoenix',2,2),bumpMap:realCoatTex('feather-phoenix',2,2),bumpScale:.02,roughness:.55,emissive:0x661f00,emissiveIntensity:.35});
@@ -4477,7 +4480,7 @@ function makeAnimal(a){if(a.name==='Phoenix')return buildPhoenix(a);if(a.name===
  const box=new THREE.Box3();{const _bv=new THREE.Vector3();inner.traverse(o=>{if(o.isMesh&&o.geometry&&o.geometry.attributes.position){const pos=o.geometry.attributes.position,step=Math.max(1,Math.floor(pos.count/1200));for(let vi=0;vi<pos.count;vi+=step){_bv.fromBufferAttribute(pos,vi).applyMatrix4(o.matrixWorld);box.expandByPoint(_bv)}}})} // manual bind-pose bounds: morph-aware boundingBox inflates bear (377 vs real 160)
  const size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3());
  const targetH=spec[1]*.92*(a.rarity==='legendary'?1.08:1),sc=targetH/Math.max(size.y,.001);
- inner.scale.setScalar(sc);inner.position.set(-center.x*sc,-box.min.y*sc,-center.z*sc);g.userData.inner=inner;g.userData.bodyR=clamp(.5*Math.max(size.x,size.z)*sc,.9,2.8);
+ inner.scale.setScalar(sc);inner.position.set(-center.x*sc,-box.min.y*sc,-center.z*sc);g.userData.inner=inner;g.userData.bodyR=clamp(.5*Math.max(size.x,size.z)*sc,.9,4.4);
  const tint=spec[2];
  inner.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;if(o.geometry&&!o.geometry.attributes.normal)o.geometry.computeVertexNormals();
   if(o.material){o.material=brighten(o.material.clone());const mn=(o.material.name||'').toLowerCase();
@@ -4498,22 +4501,16 @@ function makeAnimal(a){if(a.name==='Phoenix')return buildPhoenix(a);if(a.name===
    if(a.name.includes('Crystal')||a.name.includes('Star'))o.material.emissiveIntensity=.14}}});
  const wings=spec[3]==='wings'?addWings(g,targetH,a.color,(a.rarity==='epic'||a.rarity==='legendary')?a.color:0):[];/* QC: GLB eyes are integrated in model; no overlay spheres */
  // Saddle sits ON the measured back, not a guessed fraction of total height (head/wings/horn inflate height -> seat was inside dragon/unicorn)
- const saddleZ=spec[0]==='apatosaurus'?targetH*.07:spec[0]==='dragon'?-targetH*.02:spec[0]==='fox'||spec[0]==='wolf'||spec[0]==='bear'?targetH*.06:0;
+ const saddleZ=spec[0]==='apatosaurus'?targetH*.07:spec[0]==='dragon'?-targetH*.07:spec[0]==='fox'||spec[0]==='wolf'||spec[0]==='bear'?targetH*.06:0;
  inner.updateMatrixWorld(true);
  const backYs=[],_v=new THREE.Vector3();
  inner.traverse(o=>{if(!o.isMesh||!o.geometry||!o.geometry.attributes.position)return;const pos=o.geometry.attributes.position,step=Math.max(1,Math.floor(pos.count/900));
   for(let vi=0;vi<pos.count;vi+=step){_v.fromBufferAttribute(pos,vi).applyMatrix4(o.matrixWorld);
-   if(Math.abs(_v.x)<targetH*.17&&Math.abs(_v.z-saddleZ)<targetH*.20&&_v.y>targetH*.28)backYs.push(_v.y)}});
+   if(Math.abs(_v.x)<targetH*(spec[0]==='dragon'?.09:.17)&&Math.abs(_v.z-saddleZ)<targetH*(spec[0]==='dragon'?.13:.20)&&_v.y>targetH*.28)backYs.push(_v.y)}});
  backYs.sort((p,q)=>p-q);
- const backY=backYs.length?clamp(backYs[Math.floor(backYs.length*.88)],targetH*.40,targetH*.94):targetH*.62;
+ const backY=backYs.length?clamp(backYs[Math.floor(backYs.length*(spec[0]==='dragon'?.84:.86))],targetH*.40,targetH*(spec[0]==='dragon'?.84:.94)):targetH*.62;
  const seatY=backY+targetH*.035;
- const SS=clamp(targetH,2.6,3.6);const blanketCol=a.rarity==='legendary'?0x7b3fd4:a.rarity==='epic'?0x9e3d5a:0x2f6db3;
- const blanket=mesh(new THREE.SphereGeometry(SS*.148,16,12),MAT(blanketCol,.95,0,'furShort'),0,seatY-SS*.015,saddleZ,g);blanket.scale.set(.92,.30,1.20);
- const saddle=mesh(new THREE.SphereGeometry(SS*.108,16,12),MAT(0x9a6a38,.72,0,'wood'),0,seatY+SS*.032,saddleZ,g);saddle.scale.set(.92,.36,1.16);
- const pommel=mesh(new THREE.SphereGeometry(SS*.040,12,10),MAT(0x6e4520,.65,0,'wood'),0,seatY+SS*.078,saddleZ+SS*.118,g);pommel.scale.set(1.1,.8,.75);
- const cantle=mesh(new THREE.SphereGeometry(SS*.046,12,10),MAT(0x6e4520,.65,0,'wood'),0,seatY+SS*.082,saddleZ-SS*.118,g);cantle.scale.set(1.25,.85,.6);
- const strap=mesh(new THREE.TorusGeometry(SS*.175,SS*.010,8,28),MAT(0x54331a,.85),0,seatY-SS*.16,saddleZ,g);strap.rotation.y=Math.PI/2;strap.scale.set(1,.92,1);
- g.userData.backY=backY;g.userData.saddleY=seatY+SS*.072;g.userData.saddleZ=saddleZ;g.userData.mountH=targetH;g.userData.mountR=Math.max(1.1,targetH*.34);
+ g.userData.backY=backY;g.userData.saddleY=buildSaddle(g,seatY,saddleZ,a.rarity);g.userData.saddleZ=saddleZ;g.userData.mountH=targetH;g.userData.mountR=Math.max(1.1,targetH*.34);
  if(spec[3]==='horn'){const horn=mesh(new THREE.ConeGeometry(.16,1.7,12),MAT(0xffd66e,.3,0xffaa00),0,targetH*.98,targetH*.34,g);horn.rotation.x=.5;}
  if(/Unicorn|Pegasus/.test(a.name)){const maneCols=a.name==='Pegasus'?[0xf5c86e,0xffe9a8,0xf2a7d8]:[0xf2a7d8,0xb79cff,0x8fd8ff,0xffd66e];for(let i=0;i<7;i++){const tuft=mesh(new THREE.SphereGeometry(targetH*.058,10,8),MAT(maneCols[i%maneCols.length],.85,maneCols[i%maneCols.length]),0,targetH*(.99-i*.045),targetH*(.30-i*.055),g);tuft.scale.set(.55,1.15,.8);tuft.rotation.x=.5}}
  if(a.name==='River Otter'){const tail=mesh(new THREE.CylinderGeometry(targetH*.045,targetH*.085,targetH*.62,10),MAT(0x6e4a2c,.9,0,'furLong'),0,targetH*.30,-targetH*.52,g);tail.rotation.x=1.15;
@@ -4592,6 +4589,8 @@ async function loadRealModels(){
  window.__farFill=360})();
 loadRealModels();
 let heroMixer=null,heroActions={},heroCur=null,traderMixer=null,heroBones={},ridePose=0;
+const _pq=new THREE.Quaternion(),_wq=new THREE.Quaternion(),_bq=new THREE.Quaternion(),_ax=new THREE.Vector3();
+function bendBone(bone,angle){if(!bone||!bone.parent)return;player.getWorldQuaternion(_wq);_ax.set(1,0,0).applyQuaternion(_wq);bone.parent.getWorldQuaternion(_pq);_ax.applyQuaternion(_pq.invert()).normalize();if(bone.userData.restQ)bone.quaternion.copy(bone.userData.restQ);bone.quaternion.premultiply(_bq.setFromAxisAngle(_ax,angle))}
 function setupCharacter(gltf,targetH,hideWeapons=true){const inner=THREE.SkeletonUtils.clone(gltf.scene);
  inner.traverse(o=>{if(/Sword|Shield|Crossbow|Knife|Throwable|Spellbook|Wand|Staff/.test(o.name||''))o.visible=false;
   if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;if(o.material){o.material=o.material.clone();o.material.roughness=.92;o.material.metalness=0}}});
@@ -4603,7 +4602,7 @@ function setupCharacter(gltf,targetH,hideWeapons=true){const inner=THREE.Skeleto
  if(actions.idle)actions.idle.play();return{inner,mixer,actions}}
 async function loadCharacters(){
  const hero=await loadGLB('hero');
- if(hero){const c=setupCharacter(hero,3.6);player.children.slice().forEach(ch=>player.remove(ch));player.add(c.inner);heroMixer=c.mixer;heroActions=c.actions;heroCur=c.actions.idle;player.userData.realHero=true;c.inner.traverse(o=>{if(['upperleg.l','upperleg.r','lowerleg.l','lowerleg.r','upperarm.l','upperarm.r','lowerarm.l','lowerarm.r','hips','spine','UpperLeg.L','UpperLeg.R','LowerLeg.L','LowerLeg.R','UpperArm.L','UpperArm.R','LowerArm.L','LowerArm.R','Hips','Abdomen'].includes(o.name))heroBones[o.name]=o})}
+ if(hero){const c=setupCharacter(hero,3.6);player.children.slice().forEach(ch=>player.remove(ch));player.add(c.inner);heroMixer=c.mixer;heroActions=c.actions;heroCur=c.actions.idle;player.userData.realHero=true;c.inner.traverse(o=>{const k=(o.name||'').toLowerCase().replace(/[.\s_-]/g,'');if(['upperlegl','upperlegr','lowerlegl','lowerlegr','upperarml','upperarmr','lowerarml','lowerarmr','hips','spine','abdomen','torso'].includes(k)){heroBones[k]=o;o.userData.restQ=o.quaternion.clone()}})}
  const tr=await loadGLB('trader');
  if(tr){const c=setupCharacter(tr,3.85);const g=new THREE.Group();g.position.set(-17.5,height(-24,42)+.55,46.5);g.rotation.y=2.6;g.add(c.inner);scene.add(g);traderMixer=c.mixer;
   if(c.actions.interact){c.actions.interact.play();c.actions.interact.timeScale=.55}}
@@ -4611,7 +4610,7 @@ async function loadCharacters(){
 loadCharacters();
 
 let animalObjs=[];
-function rebuildAnimals(){animalObjs.forEach(o=>scene.remove(o.g));animalObjs=S.animals.map((a,i)=>{const g=makeAnimal(a);const slots=[[12,-20],[21,-20],[30,-20],[12,-11],[30,-11],[12,-2],[21,-2],[30,-2],[12,4],[21,4],[30,4],[16,-15],[26,-15],[16,-6],[26,-6],[16,1],[26,1]];const sl=slots[i%slots.length];g.position.set(sl[0],0,sl[1]);g.rotation.y=rand(0,6.28);return{a,g,phase:rand(0,9),ai:{state:'idle',t:rand(.2,1.6),tx:g.position.x,tz:g.position.z,look:rand(0,6.28),speed:rand(1.1,2.0)}}})}
+function rebuildAnimals(){animalObjs.forEach(o=>scene.remove(o.g));animalObjs=S.animals.map((a,i)=>{const g=makeAnimal(a);const slots=[[21,-18],[11,-5],[31,-5],[21,3],[11,-19],[31,-19],[11,4],[31,4],[16,-12],[26,-12],[16,0],[26,0],[21,-11],[13,-13],[29,-13],[21,-4],[16,-19]];const order=S.animals.map((x,j)=>j).sort((x,y)=>(MODEL_MAP[S.animals[y].name]?.[1]||3)-(MODEL_MAP[S.animals[x].name]?.[1]||3));const sl=slots[order.indexOf(i)%slots.length];g.position.set(sl[0],0,sl[1]);g.rotation.y=rand(0,6.28);return{a,g,phase:rand(0,9),ai:{state:'idle',t:rand(.2,1.6),tx:g.position.x,tz:g.position.z,look:rand(0,6.28),speed:rand(1.1,2.0)}}})}
 rebuildAnimals();
 // egg spawn areas
 const spawns=[];const zones=[{r:[135,185],rar:['common','common','common','rare']},{r:[285,355],rar:['rare','rare','rare','epic']},{r:[430,510],rar:['epic','epic','epic','legendary']},{r:[560,640],rar:['legendary','legendary','epic','legendary']}];
@@ -4727,18 +4726,18 @@ function animate(now){requestAnimationFrame(animate);const modalOpen=$('modal').
    if(want&&want!==heroCur){want.reset().fadeIn(.18).play();if(heroCur)heroCur.fadeOut(.18);heroCur=want}
    if(heroCur)heroCur.timeScale=len>.08?clamp(speed/8,.75,1.6):1;heroMixer.update(dt);
    ridePose+=((mounted?1:0)-ridePose)*(1-Math.exp(-10*dt));
-   if(ridePose>.01&&heroBones['upperleg.l']){const rp=ridePose,bob=mounted&&len>.08?Math.sin(t*9)*.05*rp:0;
+   if(ridePose>.01&&heroBones.upperlegl){const rp=ridePose,bob=mounted&&len>.08?Math.sin(t*9)*.05*rp:0;
     ['l','r'].forEach(sd=>{const sgn=sd==='l'?1:-1;
-     (heroBones['upperleg.'+sd]||heroBones['UpperLeg.'+sd.toUpperCase()]).rotation.x-=1.58*rp;(heroBones['upperleg.'+sd]||heroBones['UpperLeg.'+sd.toUpperCase()]).rotation.z+=sgn*.42*rp;
-     (heroBones['lowerleg.'+sd]||heroBones['LowerLeg.'+sd.toUpperCase()]).rotation.x+=1.45*rp;
-     (heroBones['upperarm.'+sd]||heroBones['UpperArm.'+sd.toUpperCase()]).rotation.x-=.40*rp;(heroBones['upperarm.'+sd]||heroBones['UpperArm.'+sd.toUpperCase()]).rotation.z+=sgn*.18*rp;
-     (heroBones['lowerarm.'+sd]||heroBones['LowerArm.'+sd.toUpperCase()]).rotation.x-=.35*rp});
-    if((heroBones.spine||heroBones.Abdomen))(heroBones.spine||heroBones.Abdomen).rotation.x+=.16*rp+bob;}}
+     bendBone(heroBones['upperleg'+sd],-1.38*rp);heroBones['upperleg'+sd].rotation.z+=sgn*.30*rp;
+     bendBone(heroBones['lowerleg'+sd],1.28*rp);
+     bendBone(heroBones['upperarm'+sd],-.45*rp);
+     bendBone(heroBones['lowerarm'+sd],-.30*rp)});
+    if(heroBones.spine||heroBones.abdomen)bendBone(heroBones.spine||heroBones.abdomen,.14*rp+bob);}}
   if(traderMixer)traderMixer.update(dt);
  if(mounted){mounted.g.position.set(nx,ground+flyY+jumpY,nz);mounted.g.rotation.y=player.rotation.y;mounted.g.rotation.x=clamp(-flyVel*.012,-.22,.22);mounted.g.rotation.z=(window.__bank||0)*(mounted.a.ability==='fly'?1:.35);animateAnimal(mounted,t,(len>.08||flyY>0)?Math.max(speed,12):0);
   // rider tilts WITH the mount: same pitch/bank, seat point transformed by mount rotation so hips stay glued to saddle
   player.rotation.x=mounted.g.rotation.x;player.rotation.z=mounted.g.rotation.z;
-  const seatLocal=new THREE.Vector3(0,(mounted.g.userData.saddleY||2.4)-1.35,mounted.g.userData.saddleZ||0);
+  const seatLocal=new THREE.Vector3(0,(mounted.g.userData.saddleY||2.4)-1.72,mounted.g.userData.saddleZ||0);
   seatLocal.applyEuler(new THREE.Euler(player.rotation.x,player.rotation.y,player.rotation.z,'YXZ'));
   player.position.set(nx+seatLocal.x,ground+flyY+jumpY+seatLocal.y,nz+seatLocal.z)}
  else{player.rotation.x*=Math.exp(-8*dt);player.rotation.z*=Math.exp(-8*dt)}
@@ -4750,8 +4749,8 @@ function animate(now){requestAnimationFrame(animate);const modalOpen=$('modal').
     if(d<.7){ai.state=Math.random()<.6?'graze':'idle';ai.t=rand(2.5,6)}else{const want=Math.atan2(dx,dz);let dy=want-o.g.rotation.y;while(dy>Math.PI)dy-=6.283;while(dy<-Math.PI)dy+=6.283;o.g.rotation.y+=clamp(dy,-2.2*dt,2.2*dt);const sp=ai.speed*clamp(d/4,.35,1);o.g.position.x+=Math.sin(o.g.rotation.y)*sp*dt;o.g.position.z+=Math.cos(o.g.rotation.y)*sp*dt;move=sp*3.2}}
    else{ai.look+=Math.sin(t*.7+o.phase)*dt*.55;o.g.rotation.y+=Math.sin(t*.9+o.phase)*dt*.28}
    // separation
-   animalObjs.forEach(q=>{if(q!==o&&q!==mounted){const dx=o.g.position.x-q.g.position.x,dz=o.g.position.z-q.g.position.z,d=Math.hypot(dx,dz),minD=clamp(((o.g.userData.bodyR||1.4)+(q.g.userData.bodyR||1.4))*.8,3.2,6.5);if(d>0.01&&d<minD){const push=(minD-d)*Math.min(1,dt*3);o.g.position.x+=dx/d*push;o.g.position.z+=dz/d*push}}});
-   if(inPen){const mr=clamp(o.g.userData.mountR||1.2,1.2,2.6);o.g.position.x=clamp(o.g.position.x,8+mr,34-mr);o.g.position.z=clamp(o.g.position.z,-24+mr,8-mr)}
+   animalObjs.forEach(q=>{if(q!==o&&q!==mounted){const dx=o.g.position.x-q.g.position.x,dz=o.g.position.z-q.g.position.z,d=Math.hypot(dx,dz),minD=clamp(((o.g.userData.bodyR||1.4)+(q.g.userData.bodyR||1.4))*.95,3.4,9.5);if(d>0.01&&d<minD){const push=(minD-d)*Math.min(1,dt*3);o.g.position.x+=dx/d*push;o.g.position.z+=dz/d*push}}});
+   if(inPen){const mr=clamp(Math.max(o.g.userData.mountR||1.2,(o.g.userData.bodyR||1.2)*.7),1.2,3.4);o.g.position.x=clamp(o.g.position.x,8+mr,34-mr);o.g.position.z=clamp(o.g.position.z,-24+mr,8-mr)}
    const graze=ai.state==='graze'?1:0;o.g.userData.grazeAmt=((o.g.userData.grazeAmt||0)+(graze-(o.g.userData.grazeAmt||0))*(1-Math.exp(-4*dt)));
    o.g.rotation.x=o.g.userData.grazeAmt*.16*(0.75+Math.sin(t*2.1+o.phase)*.25);
    o.g.position.y=height(o.g.position.x,o.g.position.z)+(move?Math.abs(Math.sin(t*7+o.phase))*.06:Math.sin(t*1.8+o.phase)*.025);
@@ -4787,12 +4786,12 @@ requestAnimationFrame(animate);
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 $('play').onclick=()=>{playing=true;document.body.classList.add('playing');$('menu').style.display='none';camYaw=camYawT=0;camera.position.set(player.position.x,10,player.position.z+15);showTut();syncNests();updateHUD();toast('🥚 Welcome home!<br><span style="font-size:.55em">House, trader, pen + 5 nests are here</span>')};
 applyPen();syncNests();updateHUD();showTut();
-window.__WB={build:'qc-2026.12.29f',collide:(x,z)=>collide(x,z,0),groundAt:(x,z)=>groundAt(x,z),heightAt:(x,z)=>height(x,z),rockColliders:()=>CIRCLE_COLLIDERS.length,moneyText:()=>document.getElementById('money')?.textContent,animState:()=>animalObjs.map(o=>({name:o.a.name,model:o.g.userData.realModel,paused:o.g.userData.curAction?.paused,timeScale:o.g.userData.curAction?.timeScale,eyes:o.g.userData.eyes?.length||0})),speciesCount:()=>Object.values(SPECIES).flat().length,get farFill(){return window.__farFill||0},get bank(){return window.__bank||0},get mountInfo(){if(!mounted)return null;const b=new THREE.Box3().setFromObject(mounted.g);const c=b.getCenter(new THREE.Vector3());return{name:mounted.a.name,gPos:mounted.g.position.toArray(),bboxCenter:c.toArray(),offsetXZ:[c.x-mounted.g.position.x,c.z-mounted.g.position.z],rotY:mounted.g.rotation.y,rotX:mounted.g.rotation.x,rotZ:mounted.g.rotation.z,order:mounted.g.rotation.order}},get state(){return{playing,pos:[player.position.x,player.position.y,player.position.z],eggs:S.eggs,nests:S.nests,animals:S.animals,coins:S.coins,mounted:mounted?.a.name||null,nearest:nearestEgg().d,spawnEggs:spawns.filter(s=>s.egg).length}},setKey:(k,v)=>keys[k]=v,teleport:(x,z)=>{player.position.x=x;player.position.z=z},giveEgg:r=>{S.eggs[r]++;save();updateHUD()},placeEgg,interact,toggleRide,ping,context:()=>context()?.type,hatchNow:i=>{if(S.nests[i]){S.nests[i].remain=0;S.nests[i].ready=true}},start:()=>$('play').click(),spawns:()=>spawns.filter(s=>s.egg).map(s=>[s.x,s.z,s.rarity]),
+window.__WB={build:'seat-2026.12.29h',collide:(x,z)=>collide(x,z,0),groundAt:(x,z)=>groundAt(x,z),heightAt:(x,z)=>height(x,z),rockColliders:()=>CIRCLE_COLLIDERS.length,moneyText:()=>document.getElementById('money')?.textContent,animState:()=>animalObjs.map(o=>({name:o.a.name,model:o.g.userData.realModel,paused:o.g.userData.curAction?.paused,timeScale:o.g.userData.curAction?.timeScale,eyes:o.g.userData.eyes?.length||0})),speciesCount:()=>Object.values(SPECIES).flat().length,get farFill(){return window.__farFill||0},get bank(){return window.__bank||0},get mountInfo(){if(!mounted)return null;const b=new THREE.Box3().setFromObject(mounted.g);const c=b.getCenter(new THREE.Vector3());return{name:mounted.a.name,gPos:mounted.g.position.toArray(),bboxCenter:c.toArray(),offsetXZ:[c.x-mounted.g.position.x,c.z-mounted.g.position.z],rotY:mounted.g.rotation.y,rotX:mounted.g.rotation.x,rotZ:mounted.g.rotation.z,order:mounted.g.rotation.order}},get state(){return{playing,pos:[player.position.x,player.position.y,player.position.z],eggs:S.eggs,nests:S.nests,animals:S.animals,coins:S.coins,mounted:mounted?.a.name||null,nearest:nearestEgg().d,spawnEggs:spawns.filter(s=>s.egg).length}},setKey:(k,v)=>keys[k]=v,teleport:(x,z)=>{player.position.x=x;player.position.z=z},giveEgg:r=>{S.eggs[r]++;save();updateHUD()},placeEgg,interact,toggleRide,ping,context:()=>context()?.type,hatchNow:i=>{if(S.nests[i]){S.nests[i].remain=0;S.nests[i].ready=true}},start:()=>$('play').click(),spawns:()=>spawns.filter(s=>s.egg).map(s=>[s.x,s.z,s.rarity]),
  get eggTimers(){return eggTimers.map(e=>({rarity:e.rarity,remain:e.remain,total:e.total,dist:e.dist}))},
  get cam(){return{yaw:camYaw,pitch:camPitch,pitchT:camPitchT,pos:camera.position.toArray(),drag,dragBtn}},
  setCam:(y,p)=>{camYaw=camYawT=y;camPitch=camPitchT=p},setCamDist:d=>{camDistT=camDistCur=d},stageAnimal:(x,z,rot)=>{const o=animalObjs[0];if(o){o.g.position.set(x,height(x,z),z);o.g.rotation.set(0,rot||0,0);o.ai={state:'idle',t:999,tx:x,tz:z,look:0,speed:0}}},jump:doJump,get jumpY(){return jumpY},get grounded(){return grounded},get flyY(){return flyY},get flyVel(){return flyVel},get animalAI(){return animalObjs.map(o=>({name:o.a.name,state:o.ai?.state,x:o.g.position.x,z:o.g.position.z,rot:o.g.rotation.y}))},
  giveAnimal:(name)=>{for(const r in SPECIES){const sp=SPECIES[r].find(x=>x[0]===name);if(sp){S.animals.push({name:sp[0],speed:sp[1],ability:sp[2],icon:sp[3],color:sp[4],rarity:r});rebuildAnimals();save();return r}}return null},
  clearAnimals:()=>{S.animals=[];mounted=null;rebuildAnimals();save()},
  setEggTimer:(r,remain,dist)=>{eggTimers=[{rarity:r,remain,total:RETURN_TIME[r],dist:dist||300,sp:spawns[0]}]},
- get heroReady(){return !!player.userData.realHero},get ridePose(){return ridePose},get saddleY(){return mounted?mounted.g.userData.saddleY:null},get riderInfo(){return{rotX:player.rotation.x,rotY:player.rotation.y,rotZ:player.rotation.z,pos:player.position.toArray()}},get saddleInfo(){return mounted?{name:mounted.a.name,backY:mounted.g.userData.backY,saddleY:mounted.g.userData.saddleY,saddleZ:mounted.g.userData.saddleZ,mountH:mounted.g.userData.mountH,model:mounted.g.userData.realModel}:null},meshInfo:()=>{const o=animalObjs[0];if(!o)return null;const out=[];o.g.traverse(m=>{if(m.isMesh)out.push({name:m.name,vis:m.visible,morph:m.morphTargetInfluences?m.morphTargetInfluences.map(v=>+v.toFixed(2)):null,matMorph:m.material&&m.material.morphTargets,vc:m.material&&m.material.vertexColors,side:m.material&&m.material.side,attrs:Object.keys(m.geometry.attributes),morphAttrs:m.geometry.morphAttributes?Object.keys(m.geometry.morphAttributes):null,pos:m.getWorldPosition(new THREE.Vector3()).toArray(),scale:m.getWorldScale(new THREE.Vector3()).toArray(),geoBox:(()=>{m.geometry.computeBoundingBox();const b=m.geometry.boundingBox;return[b.min.toArray(),b.max.toArray()]})(),worldBox:(()=>{const b=new THREE.Box3().setFromObject(m);return[b.min.toArray(),b.max.toArray()]})()})});return out},animalInfo:()=>animalObjs.map(o=>({name:o.a.name,model:o.g.userData.realModel||'fallback',backY:o.g.userData.backY,saddleY:o.g.userData.saddleY,mountH:o.g.userData.mountH})),get nestCap(){return nestCap()},get penLv(){return S.up.pen},giveCoins:n=>{S.coins+=n;save()},get inHouse(){return player.position.x>-23&&player.position.x<-5&&player.position.z>-19&&player.position.z<-5},get camDist(){return camDistCur},traderGround:()=>height(-24,42),indexBtn:()=>{const b=$('btnIndex');return b?{visible:getComputedStyle(b).display!=='none',text:b.textContent}:null},get doorAngle(){return window.__houseDoor?__houseDoor.rotation.y:0},get modelsReady(){return modelsReady},get modelFiles(){return Object.keys(gltfCache)},returnTimes:RETURN_TIME,zones:zones.map(z=>z.r)};
+ get heroReady(){return !!player.userData.realHero},heroDebug:()=>({bones:Object.keys(heroBones),ul:heroBones.upperlegl?{wp:heroBones.upperlegl.getWorldPosition(new THREE.Vector3()).toArray(),ll:heroBones.lowerlegl.getWorldPosition(new THREE.Vector3()).toArray()}:null}),get ridePose(){return ridePose},get saddleY(){return mounted?mounted.g.userData.saddleY:null},get riderInfo(){return{rotX:player.rotation.x,rotY:player.rotation.y,rotZ:player.rotation.z,pos:player.position.toArray()}},get saddleInfo(){return mounted?{name:mounted.a.name,backY:mounted.g.userData.backY,saddleY:mounted.g.userData.saddleY,saddleZ:mounted.g.userData.saddleZ,mountH:mounted.g.userData.mountH,model:mounted.g.userData.realModel}:null},meshInfo:()=>{const o=animalObjs[0];if(!o)return null;const out=[];o.g.traverse(m=>{if(m.isMesh)out.push({name:m.name,vis:m.visible,morph:m.morphTargetInfluences?m.morphTargetInfluences.map(v=>+v.toFixed(2)):null,matMorph:m.material&&m.material.morphTargets,vc:m.material&&m.material.vertexColors,side:m.material&&m.material.side,attrs:Object.keys(m.geometry.attributes),morphAttrs:m.geometry.morphAttributes?Object.keys(m.geometry.morphAttributes):null,pos:m.getWorldPosition(new THREE.Vector3()).toArray(),scale:m.getWorldScale(new THREE.Vector3()).toArray(),geoBox:(()=>{m.geometry.computeBoundingBox();const b=m.geometry.boundingBox;return[b.min.toArray(),b.max.toArray()]})(),worldBox:(()=>{const b=new THREE.Box3().setFromObject(m);return[b.min.toArray(),b.max.toArray()]})()})});return out},animalInfo:()=>animalObjs.map(o=>({name:o.a.name,model:o.g.userData.realModel||'fallback',backY:o.g.userData.backY,saddleY:o.g.userData.saddleY,mountH:o.g.userData.mountH})),get nestCap(){return nestCap()},get penLv(){return S.up.pen},giveCoins:n=>{S.coins+=n;save()},get inHouse(){return player.position.x>-23&&player.position.x<-5&&player.position.z>-19&&player.position.z<-5},get camDist(){return camDistCur},traderGround:()=>height(-24,42),indexBtn:()=>{const b=$('btnIndex');return b?{visible:getComputedStyle(b).display!=='none',text:b.textContent}:null},get doorAngle(){return window.__houseDoor?__houseDoor.rotation.y:0},get modelsReady(){return modelsReady},get modelFiles(){return Object.keys(gltfCache)},returnTimes:RETURN_TIME,zones:zones.map(z=>z.r)};
 </script></body></html>
