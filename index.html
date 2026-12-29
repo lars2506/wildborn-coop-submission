@@ -4383,9 +4383,9 @@ function makeAnimalFallback(a){const g=new THREE.Group();const name=a.name;const
 const MODEL_MAP={
 'Meadow Pony':['horse',3.1],'Swift Fox':['fox',2.1],'River Otter':['fox',1.9,0x8a5a34],'Hill Deer':['deer',3.0],
 'Storm Wolf':['wolf',2.5,0x7d94b8],'Canyon Raptor':['velociraptor',2.7,null,'wings'],'Lake Serpent':['apatosaurus',3.6,0x2fae8f],
-'Frost Bear':['bear',4.3],'Unicorn':['horse-white',3.2,null,'horn'],'Griffin':['wolf',3.0,0xc99a55,'wings'],
+'Frost Bear':['bear',4.9],'Unicorn':['horse-white',3.2,null,'horn'],'Griffin':['wolf',3.0,0xc99a55,'wings'],
 'Crystal Stag':['stag',3.6,0x8fd8ff],'Ember Drake':['velociraptor',3.2,0xd94f30,'wings'],'Pegasus':['horse-white',3.4,null,'wings'],
-'Ancient Dragon':['dragon',7.6,0x8a4dff],'Phoenix':['velociraptor',3.4,0xff7a2f,'wings'],'Star Unicorn':['horse-white',3.5,0xd9c9ff,'horn'],
+'Ancient Dragon':['dragon',9.2,0x8a4dff],'Phoenix':['velociraptor',3.4,0xff7a2f,'wings'],'Star Unicorn':['horse-white',3.5,0xd9c9ff,'horn'],
 'Abyss Leviathan':['apatosaurus',4.6,0x2456c8,'wings']};
 const gltfCache={},gltfPending={};let modelsReady=false,dtGlobal=.016;
 function brighten(mat){if(mat&&!mat.userData.matte){mat.userData.matte=1;mat.roughness=.96;mat.metalness=0;if(!mat.map)mat.map=makeTex('speckle')}return mat}
