@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title desc">
+  <title id="title">Lavya Luthra — Unreal Engine Artist and Level Designer</title>
+  <desc id="desc">Metallic black and dark-blue portfolio preview with a glowing cube.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b1e36"/>
+      <stop offset="0.55" stop-color="#04070d"/>
+      <stop offset="1" stop-color="#123a63"/>
+    </linearGradient>
+    <linearGradient id="face" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2f7fd0" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#060d1a" stop-opacity="0.95"/>
+    </linearGradient>
+    <pattern id="grid" width="42" height="42" patternUnits="userSpaceOnUse">
+      <path d="M42 0H0V42" fill="none" stroke="#3fc7ee" stroke-opacity="0.09"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <rect width="1200" height="630" fill="url(#grid)"/>
+  <circle cx="1010" cy="80" r="300" fill="#2f7fd0" opacity="0.18"/>
+  <g transform="translate(830 118)" fill="url(#face)" stroke="#3fc7ee" stroke-width="3" stroke-linejoin="round">
+    <polygon points="150,0 300,86 150,172 0,86"/>
+    <polygon points="0,86 150,172 150,344 0,258"/>
+    <polygon points="300,86 150,172 150,344 300,258"/>
+  </g>
+  <text x="850" y="548" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="25" font-weight="700" letter-spacing="6" fill="#3fc7ee">PROFILE</text>
+  <text x="82" y="150" font-family="Arial, Helvetica, sans-serif" font-size="27" font-weight="700" letter-spacing="5" fill="#3fc7ee">UNREAL ENGINE · LEVEL DESIGN</text>
+  <text x="78" y="258" font-family="Arial, Helvetica, sans-serif" font-size="96" font-weight="800" letter-spacing="-2" fill="#ede8dc">Lavya Luthra</text>
+  <text x="82" y="330" font-family="Arial, Helvetica, sans-serif" font-size="39" font-weight="600" fill="#a9bdd1">Real-time environments, lighting,</text>
+  <text x="82" y="382" font-family="Arial, Helvetica, sans-serif" font-size="39" font-weight="600" fill="#a9bdd1">cinematics and Niagara VFX</text>
+  <rect x="82" y="448" width="548" height="58" rx="8" fill="#0b1729" stroke="#3fc7ee" stroke-opacity="0.55"/>
+  <text x="356" y="486" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="25" font-weight="700" fill="#ede8dc">HELIOS PRIME · DIVINE SIEGE</text>
+</svg>
